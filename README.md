@@ -1,4 +1,4 @@
-# Sistema de Gestión de Biblioteca Universitaria — Equipo 3
+# Sistema de Gestión de Biblioteca Universitaria — Equipo 4
 
 Aplicación de escritorio desarrollada en **Python 3** con **PyQt6** y **SQLite** para la administración integral de una biblioteca universitaria: catálogo visual de libros con portadas, búsqueda inteligente con recomendaciones por etiquetas, control de lectores (estudiantes y público general), mapa físico de estanterías, carrito de préstamos y recepción de devoluciones con cálculo automático de multas y sanciones.
 
@@ -6,8 +6,8 @@ Aplicación de escritorio desarrollada en **Python 3** con **PyQt6** y **SQLite*
 
 ## Características principales
 
-- **Control de acceso administrativo**: inicio de sesión para personal bibliotecario (admite inicio con la tecla `Enter`).
-- **Catálogo visual y búsqueda inteligente**: vista en cuadrícula con portadas; busca por título, código o `#etiqueta` y sugiere automáticamente libros similares que compartan etiquetas.
+- **Control de acceso administrativo**: inicio y cierre de sesión seguro para personal bibliotecario (admite inicio con la tecla `Enter`).
+- **Catálogo visual adaptativo y búsqueda inteligente**: cuadrícula que ajusta automáticamente sus columnas al ancho de la ventana sin deformar las tarjetas; busca por título, código o `#etiqueta` y sugiere libros similares que compartan etiquetas.
 - **Gestión completa de libros y portadas**: alta, edición, eliminación protegida (no permite borrar ejemplares con préstamos activos), etiquetas personalizadas y carga/reemplazo/eliminación de portadas (`.png`, `.jpg`, `.jpeg`).
 - **Control de lectores**: registro diferenciado para comunidad universitaria (`escuela`: código de estudiante y carrera) y `publico general` (CURP), con validación de duplicados y teléfono a 10 dígitos.
 - **Carrito de préstamos**: hasta **3 libros** por operación, plazo configurable de **1 a 30 días** por libro, verificación en tiempo real de inventario y bloqueo automático a lectores sancionados.
@@ -61,6 +61,16 @@ El proyecto está preparado para copiarse completo (mediante USB, carpeta compri
 
 ---
 
+## Pruebas unitarias (`unittest`)
+
+El proyecto incluye una suite de pruebas unitarias de **caja blanca** (`CB-01` a `CB-14`) y **caja negra** (`CN-01` a `CN-14`) que trabajan sobre una base de datos SQLite temporal sin modificar `biblioteca.db`:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+---
+
 ## Estructura del proyecto
 
 ```text
@@ -80,7 +90,8 @@ proyecto_biblioteca/
 │   └── conexion.py                 # Creación de tablas SQLite y datos iniciales
 ├── modelo/
 │   ├── __init__.py
-│   └── modelos.py                  # Acceso a datos y lógica transaccional SQLite
+│   ├── modelos.py                  # Acceso a datos y lógica transaccional SQLite
+│   └── reglas.py                   # Reglas puras de cálculo de retraso, multa y castigo
 ├── controlador/
 │   ├── __init__.py
 │   ├── login_controlador.py
@@ -94,6 +105,7 @@ proyecto_biblioteca/
 │   └── ubicaciones_controlador.py
 ├── vista/
 │   ├── __init__.py
+│   ├── estilos.py                  # Tema oscuro QSS compartido y variantes de botones
 │   ├── login_vista.py
 │   ├── principal_vista.py
 │   ├── anadir_libro_vista.py
@@ -103,6 +115,10 @@ proyecto_biblioteca/
 │   ├── prestar_vista.py
 │   ├── recibir_libros_vista.py
 │   └── ubicaciones_vista.py
+├── tests/
+│   ├── utilidades.py               # Base de datos temporal aislada para pruebas
+│   ├── test_caja_blanca.py         # Pruebas unitarias de caja blanca (CB-01 a CB-14)
+│   └── test_caja_negra.py          # Pruebas unitarias de caja negra (CN-01 a CN-14)
 └── recursos/
     ├── imagenes/                   # Portadas de libros (<CODIGO>.png / .jpg / .jpeg)
     └── sonidos/

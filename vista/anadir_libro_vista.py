@@ -1,3 +1,12 @@
+from PyQt6.QtCore import Qt
+from vista.estilos import (
+    ESTILO_FORMULARIO,
+    ESTILO_MENSAJE,
+    ajustar_y_centrar,
+    aplicar_cursor_mano,
+    envolver_centrado,
+    marcar_secundario,
+)
 from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -7,246 +16,126 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QSpinBox,
     QPushButton,
-    QMessageBox
+    QScrollArea,
+    QMessageBox,
 )
 
-# ventana para anadir libros
-class VistaAnadirLibro(QWidget):
 
-    # inicia la interfaz
+class VistaAnadirLibro(QWidget):
     def __init__(self):
         super().__init__()
+        self.setWindowTitle("Añadir Nuevo Libro")
+        self.setMinimumSize(360, 440)
+        self.setStyleSheet(ESTILO_FORMULARIO)
 
-        # titulo de ventana
-        self.setWindowTitle("anadir nuevo libro")
+        # formulario dentro de un area con scroll para adaptarse a pantallas bajas
+        campos = QVBoxLayout()
+        campos.setContentsMargins(4, 4, 8, 4)
+        campos.setSpacing(7)
 
-        # tamano de ventana
-        self.resize(350, 650)
-
-        # estilos generales
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #141414;
-                color: #ffffff;
-                font-family: Arial, Helvetica, sans-serif;
-            }
-
-            QLineEdit, QComboBox, QSpinBox {
-                background-color: #2b2b2b;
-                border: 1px solid #444;
-                border-radius: 4px;
-                padding: 8px;
-                font-size: 14px;
-                color: white;
-            }
-
-            QPushButton {
-                background-color: #E50914;
-                color: white;
-                font-weight: bold;
-                border-radius: 4px;
-                padding: 8px 15px;
-                font-size: 14px;
-            }
-
-            QPushButton:hover {
-                background-color: #f40612;
-            }
-
-            QLabel {
-                font-size: 12px;
-                font-weight: bold;
-                color: #aaa;
-            }
-        """)
-
-        # layout principal
-        plantilla = QVBoxLayout()
-
-        # etiqueta y entrada del titulo
-        self.etiqueta_titulo = QLabel("titulo del libro")
+        self.etiqueta_titulo = QLabel("Título del Libro")
         self.entrada_titulo = QLineEdit()
+        self.entrada_titulo.setPlaceholderText("Ej. Cien años de soledad")
 
-        # etiqueta y entrada del codigo
-        self.etiqueta_codigo = QLabel("codigo")
+        self.etiqueta_codigo = QLabel("Código Único")
         self.entrada_codigo = QLineEdit()
+        self.entrada_codigo.setPlaceholderText("Ej. LIB-001 (sin símbolos / : * ?)")
 
-        # seleccion de ubicacion
-        self.etiqueta_ubicacion = QLabel("lugar donde se colocara")
+        self.etiqueta_ubicacion = QLabel("Ubicación en Estantería")
         self.combo_ubicacion = QComboBox()
 
-        # cantidad de libros
-        self.etiqueta_cantidad = QLabel("cantidad total")
+        self.etiqueta_cantidad = QLabel("Cantidad Total de Ejemplares")
         self.entrada_cantidad = QSpinBox()
-
-        # minimo permitido
         self.entrada_cantidad.setMinimum(1)
+        self.entrada_cantidad.setMaximum(10000)
 
-        # numero de paginas
-        self.etiqueta_paginas = QLabel("paginas")
+        self.etiqueta_paginas = QLabel("Número de Páginas")
         self.entrada_paginas = QSpinBox()
-
-        # maximo permitido
         self.entrada_paginas.setMaximum(10000)
 
-        # creador o autor
-        self.etiqueta_creador = QLabel("creador o autor")
+        self.etiqueta_creador = QLabel("Autor o Creador")
         self.entrada_creador = QLineEdit()
+        self.entrada_creador.setPlaceholderText("Ej. Gabriel García Márquez")
 
-        # seccion de portada
-        self.etiqueta_portada = QLabel("--- PORTADA DEL LIBRO ---")
-
-        # fila para botones de portada
+        self.etiqueta_portada = QLabel("--- Portada del Libro ---")
         fila_portada = QHBoxLayout()
-
-        # boton para seleccionar imagen
-        self.boton_seleccionar_portada = QPushButton("seleccionar imagen")
-
-        # boton para quitar imagen
-        self.boton_eliminar_portada = QPushButton("quitar imagen")
-
-        # estilo del boton
-        self.boton_eliminar_portada.setStyleSheet(
-            "background-color: #333333;"
-        )
-
-        # agrega botones a la fila
+        self.boton_seleccionar_portada = QPushButton("Seleccionar imagen")
+        self.boton_eliminar_portada = QPushButton("Quitar imagen")
+        marcar_secundario(self.boton_eliminar_portada)
         fila_portada.addWidget(self.boton_seleccionar_portada)
         fila_portada.addWidget(self.boton_eliminar_portada)
+        self.etiqueta_ruta_portada = QLabel("Ninguna imagen seleccionada")
+        self.etiqueta_ruta_portada.setWordWrap(True)
 
-        # muestra nombre de imagen
-        self.etiqueta_ruta_portada = QLabel(
-            "ninguna imagen seleccionada"
-        )
-
-        # titulo de etiquetas
-        self.etiqueta_seccion_tags = QLabel(
-            "--- GESTION DE ETIQUETAS ---"
-        )
-        
-        # fila para etiquetas existentes
+        self.etiqueta_seccion_tags = QLabel("--- Gestión de Etiquetas ---")
         fila_existentes = QHBoxLayout()
-
-        # combo de etiquetas
         self.combo_etiquetas = QComboBox()
-
-        # boton para agregar etiqueta
-        self.boton_anadir_existente = QPushButton("agregar")
-
-        # estilo del boton
-        self.boton_anadir_existente.setStyleSheet(
-            "background-color: #333333;"
-        )
-
-        # agrega widgets a la fila
-        fila_existentes.addWidget(self.combo_etiquetas)
+        self.boton_anadir_existente = QPushButton("Agregar")
+        marcar_secundario(self.boton_anadir_existente)
+        fila_existentes.addWidget(self.combo_etiquetas, stretch=1)
         fila_existentes.addWidget(self.boton_anadir_existente)
 
-        # fila para crear etiquetas
         fila_nuevas = QHBoxLayout()
-
-        # entrada para nueva etiqueta
         self.entrada_nueva_etiqueta = QLineEdit()
-
-        # texto de ejemplo
-        self.entrada_nueva_etiqueta.setPlaceholderText("ej: #MAGIA")
-
-        # boton para crear etiqueta
-        self.boton_crear_nueva = QPushButton("crear nueva")
-
-        # estilo del boton
-        self.boton_crear_nueva.setStyleSheet(
-            "background-color: #333333;"
-        )
-
-        # agrega widgets a la fila
-        fila_nuevas.addWidget(self.entrada_nueva_etiqueta)
+        self.entrada_nueva_etiqueta.setPlaceholderText("Ej. #MAGIA")
+        self.boton_crear_nueva = QPushButton("Crear nueva")
+        marcar_secundario(self.boton_crear_nueva)
+        fila_nuevas.addWidget(self.entrada_nueva_etiqueta, stretch=1)
         fila_nuevas.addWidget(self.boton_crear_nueva)
 
-        # etiquetas seleccionadas
-        self.etiquetas_seleccionadas = QLabel(
-            "etiquetas para este libro: ninguna"
-        )
-
-        # permite salto de linea
+        fila_resumen_tags = QHBoxLayout()
+        self.etiquetas_seleccionadas = QLabel("Etiquetas para este libro: ninguna")
         self.etiquetas_seleccionadas.setWordWrap(True)
+        self.boton_limpiar_etiquetas = QPushButton("Limpiar")
+        self.boton_limpiar_etiquetas.setToolTip("Quitar todas las etiquetas asignadas a este libro")
+        marcar_secundario(self.boton_limpiar_etiquetas)
+        fila_resumen_tags.addWidget(self.etiquetas_seleccionadas, stretch=1)
+        fila_resumen_tags.addWidget(self.boton_limpiar_etiquetas)
 
-        # boton guardar
-        self.boton_guardar = QPushButton(
-            "guardar libro en sistema"
-        )
+        campos.addWidget(self.etiqueta_titulo)
+        campos.addWidget(self.entrada_titulo)
+        campos.addWidget(self.etiqueta_codigo)
+        campos.addWidget(self.entrada_codigo)
+        campos.addWidget(self.etiqueta_ubicacion)
+        campos.addWidget(self.combo_ubicacion)
+        campos.addWidget(self.etiqueta_cantidad)
+        campos.addWidget(self.entrada_cantidad)
+        campos.addWidget(self.etiqueta_paginas)
+        campos.addWidget(self.entrada_paginas)
+        campos.addWidget(self.etiqueta_creador)
+        campos.addWidget(self.entrada_creador)
+        campos.addWidget(self.etiqueta_portada)
+        campos.addLayout(fila_portada)
+        campos.addWidget(self.etiqueta_ruta_portada)
+        campos.addWidget(self.etiqueta_seccion_tags)
+        campos.addLayout(fila_existentes)
+        campos.addLayout(fila_nuevas)
+        campos.addLayout(fila_resumen_tags)
+        campos.addStretch(1)
 
-        # agrega widgets al layout principal
-        plantilla.addWidget(self.etiqueta_titulo)
-        plantilla.addWidget(self.entrada_titulo)
+        widget_campos = QWidget()
+        widget_campos.setLayout(campos)
 
-        plantilla.addWidget(self.etiqueta_codigo)
-        plantilla.addWidget(self.entrada_codigo)
+        self.area_scroll = QScrollArea()
+        self.area_scroll.setWidgetResizable(True)
+        self.area_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.area_scroll.setWidget(widget_campos)
 
-        plantilla.addWidget(self.etiqueta_ubicacion)
-        plantilla.addWidget(self.combo_ubicacion)
+        self.boton_guardar = QPushButton("Guardar libro en sistema")
 
-        plantilla.addWidget(self.etiqueta_cantidad)
-        plantilla.addWidget(self.entrada_cantidad)
-
-        plantilla.addWidget(self.etiqueta_paginas)
-        plantilla.addWidget(self.entrada_paginas)
-
-        plantilla.addWidget(self.etiqueta_creador)
-        plantilla.addWidget(self.entrada_creador)
-        
-        # agrega seccion de portada
-        plantilla.addWidget(self.etiqueta_portada)
-        plantilla.addLayout(fila_portada)
-        plantilla.addWidget(self.etiqueta_ruta_portada)
-
-        # agrega seccion de etiquetas
-        plantilla.addWidget(self.etiqueta_seccion_tags)
-        plantilla.addLayout(fila_existentes)
-        plantilla.addLayout(fila_nuevas)
-        plantilla.addWidget(self.etiquetas_seleccionadas)
-
-        # agrega boton guardar
+        plantilla = QVBoxLayout()
+        plantilla.setContentsMargins(18, 16, 18, 16)
+        plantilla.setSpacing(10)
+        plantilla.addWidget(self.area_scroll, stretch=1)
         plantilla.addWidget(self.boton_guardar)
 
-        # asigna layout a la ventana
-        self.setLayout(plantilla)
+        self.setLayout(envolver_centrado(plantilla, ancho_maximo=520))
+        ajustar_y_centrar(self, 430, 690)
+        aplicar_cursor_mano(self)
 
-    # muestra mensajes en pantalla
     def mostrar_mensaje(self, titulo, mensaje):
-
-        # crea ventana de mensaje
         caja = QMessageBox(self)
-
-        # titulo del mensaje
         caja.setWindowTitle(titulo)
-
-        # texto del mensaje
         caja.setText(mensaje)
-
-        # estilos del mensaje
-        caja.setStyleSheet("""
-            QMessageBox {
-                background-color: #2b2b2b;
-            }
-
-            QLabel {
-                color: #ffffff;
-                font-size: 14px;
-            }
-
-            QPushButton {
-                background-color: #E50914;
-                color: white;
-                font-weight: bold;
-                border-radius: 4px;
-                padding: 8px 15px;
-            }
-
-            QPushButton:hover {
-                background-color: #f40612;
-            }
-        """)
-
-        # muestra mensaje
+        caja.setStyleSheet(ESTILO_MENSAJE)
         caja.exec()

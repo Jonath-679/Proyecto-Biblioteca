@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 
 from rutas import RUTA_DB
+from modelo.reglas import HORAS_DE_TOLERANCIA, DIAS_DE_CASTIGO
 
 # ruta relativa a la carpeta del proyecto (portable)
 ruta_db = RUTA_DB
@@ -87,8 +88,9 @@ class ModeloLibros:
                 parametros_similares = list(ids_directos)
 
                 for et in etiquetas_encontradas:
-                    condiciones_tags.append("etiquetas LIKE ?")
-                    parametros_similares.append(f"%{et}%")
+                    et_escapada = et.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                    condiciones_tags.append("(' ' || IFNULL(etiquetas, '') || ' ') LIKE ? ESCAPE '\\'")
+                    parametros_similares.append(f"% {et_escapada} %")
                 
                 query_similares += " OR ".join(condiciones_tags) + ")"
                 
@@ -291,6 +293,8 @@ class ModeloLectores:
 
 class ModeloPrestamos:
     def registrar_prestamo(self, id_lector, lista_libros_dias):
+        if not lista_libros_dias:
+            raise ValueError("no hay libros seleccionados para prestar")
         fecha_salida = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         with abrir_conexion() as conexion:
@@ -318,7 +322,7 @@ class ModeloPrestamos:
                     raise ValueError(f"ya no hay copias disponibles de: {fila[0]}")
 
                 # se agregan 5 horas de tolerancia a la fecha limite
-                fecha_limite = (datetime.now() + timedelta(days=dias, hours=5)).strftime("%Y-%m-%d %H:%M:%S")
+                fecha_limite = (datetime.now() + timedelta(days=dias, hours=HORAS_DE_TOLERANCIA)).strftime("%Y-%m-%d %H:%M:%S")
 
                 cursor.execute(
                     "INSERT INTO Detalle_Prestamos (id_prestamo, id_libro, dias_prestamo, fecha_hora_limite, devuelto, multa_pesos, dias_retraso) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -369,8 +373,15 @@ class ModeloPrestamos:
             ''', (id_detalle,))
 
             if aplicar_castigo:
-                fecha_castigo = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%d")
+                fecha_castigo = (datetime.now() + timedelta(days=DIAS_DE_CASTIGO)).strftime("%Y-%m-%d")
                 cursor.execute(
-                    "UPDATE Lectores SET estado_castigo = ? WHERE id_lector = ?",
-                    (fecha_castigo, id_lector)
+                    """
+                    UPDATE Lectores
+                    SET estado_castigo = CASE
+                        WHEN estado_castigo IS NOT NULL AND estado_castigo > ? THEN estado_castigo
+                        ELSE ?
+                    END
+                    WHERE id_lector = ?
+                    """,
+                    (fecha_castigo, fecha_castigo, id_lector)
                 )

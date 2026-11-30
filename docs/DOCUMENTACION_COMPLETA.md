@@ -21,7 +21,7 @@
 | Jonathan Rafael Arreola Ramírez | `220409428` |
 | Ramiro Miguel Beas Flores | `224063224` |
 | Leonardo Yhael Barragán Manuel | `224063275` |
-| José Luis Soto Ramos | `Pendiente` |
+| José Luis Soto Ramos | `218405768` |
 
 #### Ficha Técnica del Sistema
 
@@ -71,7 +71,7 @@
    - 6.4 [Matriz de Trazabilidad (Requerimiento <-> Caso de Prueba)](#64-matriz-de-trazabilidad-requerimiento---caso-de-prueba)
    - 6.5 [Resultados Obtenidos — Matriz de Cumplimiento (Cumplimiento <-> Resultado)](#65-resultados-obtenidos--matriz-de-cumplimiento-cumplimiento---resultado)
 7. [Manual de Usuario (Operación del Sistema)](#7-manual-de-usuario-operación-del-sistema)
-   - 7.1 [Inicio de Sesión](#71-inicio-de-sesión)
+   - 7.1 [Inicio y Cierre de Sesión](#71-inicio-y-cierre-de-sesión)
    - 7.2 [Pantalla Principal y Búsqueda Inteligente](#72-pantalla-principal-y-búsqueda-inteligente)
    - 7.3 [Gestión de Libros y Portadas](#73-gestión-de-libros-y-portadas)
    - 7.4 [Registro y Edición de Lectores](#74-registro-y-edición-de-lectores)
@@ -216,7 +216,7 @@ gantt
 | Carrito de préstamos (máx. 3), existencias y castigos | `░░░░░░░` | `░░██░░░` | `░░░░░░░` | Módulo de préstamos seguro |
 | Recepción de devoluciones, cálculo de multas y bloqueos | `░░░░░░░` | `░░░░██░` | `░░░░░░░` | Módulo de devoluciones |
 | Mapa de ubicaciones (`A`–`Z`) y reubicación masiva | `░░░░░░░` | `░░░░███` | `░░░░░░░` | **Hito 2 (Fin Semana 2)** |
-| Revisión general del código y corrección de errores | `░░░░░░░` | `░░░░░░░` | `██░░░░░` | Bitácora de 13 correcciones |
+| Revisión general del código y corrección de errores | `░░░░░░░` | `░░░░░░░` | `██░░░░░` | Bitácora de 14 correcciones |
 | Scripts portables (`iniciar.bat`, `iniciar.sh`, `construir_exe.bat`) | `░░░░░░░` | `░░░░░░░` | `░░█░░░░` | Arranque portable y `.exe` |
 | Diseño y desarrollo de pruebas `unittest` (CB y CN) | `░░░░░░░` | `░░░░░░░` | `░░██░░░` | Suite `tests/` y trazabilidad |
 | Ajustes visuales menores y pruebas en Windows y Linux | `░░░░░░░` | `░░░░░░░` | `░░░░██░` | Validación multiplataforma |
@@ -238,8 +238,8 @@ gantt
 
 | ID | Módulo | Descripción | Prioridad |
 | :--- | :--- | :--- | :---: |
-| **RF-01** | Autenticación | El sistema debe validar usuario y contraseña en la tabla `Usuarios_Admin` antes de abrir el panel principal, permitiendo entrar con clic o presionando `Enter`. | Alta |
-| **RF-02** | Catálogo | El sistema debe mostrar todos los libros registrados en una cuadrícula visual de 4 columnas con portada, título, etiquetas y acceso a sus detalles. | Alta |
+| **RF-01** | Autenticación | El sistema debe validar usuario y contraseña en la tabla `Usuarios_Admin` antes de abrir el panel principal (con clic o tecla `Enter`) y permitir cerrar sesión para volver de forma segura al acceso. | Alta |
+| **RF-02** | Catálogo | El sistema debe mostrar todos los libros registrados en una cuadrícula visual adaptativa (ajustando las columnas al ancho disponible sin deformar las tarjetas) con portada, título, disponibilidad, etiquetas y acceso a detalles. | Alta |
 | **RF-03** | Búsqueda | El sistema debe filtrar libros en tiempo real por título, código o `#etiqueta`, mostrando primero las coincidencias directas y después libros similares que compartan etiquetas. | Alta |
 | **RF-04** | Libros | El sistema debe permitir registrar nuevos libros con código único (sin caracteres prohibidos para nombres de archivo), asignar etiquetas existentes o nuevas y adjuntar portada (`.png`, `.jpg`, `.jpeg`). | Alta |
 | **RF-05** | Libros | El sistema debe permitir editar los datos de un libro (sin cambiar su código), cambiar o borrar su portada y eliminarlo solo cuando no tenga ejemplares prestados. | Alta |
@@ -258,7 +258,7 @@ gantt
 | **RNF-01** | Portabilidad | El programa no debe depender de rutas fijas de una computadora; al copiar la carpeta completa a otro equipo deben seguir funcionando la base de datos, las portadas y los sonidos. |
 | **RNF-02** | Creación automática de BD | Si el archivo `biblioteca.db` no existe al arrancar, el sistema debe crear automáticamente las 7 tablas y los datos iniciales necesarios (`admin`, estantes `A`–`B` y 5 etiquetas). |
 | **RNF-03** | Integridad de Datos | Todas las operaciones sobre la base de datos deben usar consultas parametrizadas y transacciones seguras (confirmar cambios al terminar, revertir todo si ocurre un error y cerrar siempre la conexión). |
-| **RNF-04** | Usabilidad | Interfaz consistente en tema oscuro (`#141414` / `#2b2b2b` / acento rojo `#E50914`), búsqueda inmediata al escribir y mensajes claros cuando falta un dato o falla una validación. |
+| **RNF-04** | Usabilidad | Interfaz adaptativa y consistente en tema oscuro (`#141414` / `#2b2b2b` / acento rojo `#E50914`), que acomoda columnas y formularios a cualquier tamaño de ventana con mensajes claros ante errores de validación. |
 | **RNF-05** | Manejo de Errores | El sistema debe capturar fallos inesperados mediante un manejador global (`sys.excepthook`) y mostrar una ventana con el detalle del error en lugar de cerrarse sin aviso. |
 | **RNF-06** | Compatibilidad | Debe ejecutarse con Python 3.9+ y PyQt6 principalmente en Windows 10/11, así como en Linux y macOS, tanto desde carpeta portable (con entorno virtual `.venv`) como en versión ejecutable `.exe`. |
 | **RNF-07** | Rendimiento | Las búsquedas y actualizaciones sobre la base de datos local SQLite deben responder de manera ágil y fluida durante el trabajo normal en mostrador, sin congelar la interfaz. |
@@ -412,6 +412,15 @@ classDiagram
         +devolver_libro(id_detalle, id_libro, multa, dias_retraso, id_lector, aplicar_castigo) None
     }
 
+    class ReglasNegocio {
+        <<módulo: modelo/reglas.py>>
+        +float MULTA_POR_DIA
+        +int DIAS_RETRASO_PARA_CASTIGO
+        +int DIAS_DE_CASTIGO
+        +int HORAS_DE_TOLERANCIA
+        +calcular_retraso_y_multa(fecha_limite, ahora) tuple
+    }
+
     ConexionBD ..> InfraestructuraRutas : usa RUTA_DB
     GestorConexion ..> InfraestructuraRutas : usa RUTA_DB
     ModeloLogin ..> GestorConexion : usa
@@ -420,6 +429,7 @@ classDiagram
     ModeloUbicaciones ..> GestorConexion : usa
     ModeloLectores ..> GestorConexion : usa
     ModeloPrestamos ..> GestorConexion : usa
+    ModeloPrestamos ..> ReglasNegocio : usa constantes
 ```
 
 #### 4.2.2 Diagrama de Clases — Capa Controlador y Capa Vista (MVC)
@@ -466,11 +476,13 @@ classDiagram
         +cargar_libros_inicio()
         +realizar_busqueda()
         +mostrar_libros_en_cuadricula(libros)
+        +reacomodar_cuadricula(forzar)
         +anadir_al_carrito(libro) bool
         +quitar_del_carrito(id_libro)
         +vaciar_carrito()
         +abrir_carrito()
         +abrir_detalles(libro)
+        +cerrar_sesion()
     }
 
     class ControladorAnadirLibro {
@@ -763,7 +775,7 @@ sequenceDiagram
             Principal->>MLibros: obtener_todos_los_libros()
             MLibros->>DB: SELECT * FROM Libros
             MLibros-->>Principal: lista de libros
-            Principal-->>Bibliotecario: muestra cuadrícula (4 columnas) con portadas
+            Principal-->>Bibliotecario: muestra cuadrícula adaptativa con portadas
         else Credenciales incorrectas
             MLogin-->>Login: None
             Login-->>Bibliotecario: Alerta "usuario o contrasena incorrectos"
@@ -895,7 +907,7 @@ flowchart TD
     Inicio(("Inicio")) --> Escribir["Bibliotecario escribe texto en la barra de búsqueda"]
     Escribir --> Vacio{"¿Texto vacío?"}
     Vacio -- "Sí" --> Todos["Consultar todos los libros en BD"]
-    Todos --> Render["Mostrar cuadrícula de 4 columnas"]
+    Todos --> Render["Mostrar cuadrícula adaptativa de libros"]
     Vacio -- "No" --> Upper["Pasar texto a MAYÚSCULAS y buscar coincidencias directas (título, código, etiquetas)"]
     Upper --> HayDir{"¿Hubo coincidencias directas?"}
     HayDir -- "No" --> SinRes["Mostrar 'no se encontraron resultados'"]
@@ -997,13 +1009,14 @@ El sistema se construyó de abajo hacia arriba (primero datos y rutas, luego ven
    - Se programaron las funciones de portadas (`buscar_portada`, `guardar_portada`, `borrar_portadas`) convirtiendo siempre las extensiones a minúsculas para evitar problemas al pasar el proyecto entre Windows y Linux.
    - En `database/conexion.py` se creó `conectar()`, que crea las 7 tablas y los datos iniciales solo cuando faltan, por lo que puede ejecutarse en cada arranque sin duplicar información.
 
-2. **Capa de acceso a datos (`modelo/modelos.py`):**
+2. **Capa de acceso a datos y reglas (`modelo/modelos.py` y `modelo/reglas.py`):**
    - Se creó el manejador `abrir_conexion()`, que abre SQLite, guarda cambios si todo sale bien, revierte todo si hay un error y cierra siempre la conexión para evitar bloqueos.
    - Se implementaron las 6 clases de modelo (`ModeloLogin`, `ModeloEtiquetas`, `ModeloLibros`, `ModeloUbicaciones`, `ModeloLectores`, `ModeloPrestamos`) usando consultas parametrizadas (`?`) para proteger la base de datos.
+   - Se separó la regla de cálculo de retraso, multa y castigo en `modelo/reglas.py` (`calcular_retraso_y_multa`) para mantener un solo punto de verdad y probarla directamente con `unittest`.
    - En préstamos y devoluciones se aseguró que los cambios de inventario ocurran completos o no ocurran (por ejemplo, si el segundo libro del carrito ya no tiene copias, se cancela todo el préstamo sin descontar el primero).
 
-3. **Capa de vistas (`vista/`):**
-   - Se diseñaron 9 ventanas heredadas de `QWidget` compartiendo la misma paleta oscura (`#141414` de fondo, `#2F2F2F` en tarjetas, `#2b2b2b` en campos de texto y `#E50914` en botones principales).
+3. **Capa de vistas y tema visual (`vista/estilos.py` y `vista/*_vista.py`):**
+   - Se centralizó el tema oscuro compartido en `vista/estilos.py` (`ESTILO_VENTANA`, `ESTILO_FORMULARIO`, `ESTILO_MENSAJE`, `marcar_secundario` y `marcar_peligro`) y se aplicó a las 9 ventanas (`#141414` de fondo, `#2F2F2F` en tarjetas, `#2b2b2b` en campos de texto con borde de enfoque `#E50914`, botones principales rojos, secundarios grises y destructivos en rojo oscuro).
    - Al cerrar la ventana principal (`VistaPrincipal`), el evento `closeEvent` cierra automáticamente cualquier ventana secundaria abierta.
 
 4. **Capa de controladores (`controlador/`):**
@@ -1022,6 +1035,8 @@ El sistema se construyó de abajo hacia arriba (primero datos y rutas, luego ven
 | `rutas.py` | Calcula las rutas portables del proyecto y administra el guardado, búsqueda y borrado de portadas. |
 | `database/conexion.py` | Crea las 7 tablas SQLite y carga los datos iniciales (`admin`, estantes `A`/`B` y 5 etiquetas). |
 | `modelo/modelos.py` | Contiene `abrir_conexion()` y las 6 clases de consultas a la base de datos. |
+| `modelo/reglas.py` | Reglas puras del negocio: constantes y función `calcular_retraso_y_multa()`. |
+| `vista/estilos.py` | Tema oscuro QSS centralizado y funciones para variantes de botones (`marcar_secundario`, `marcar_peligro`). |
 | `controlador/login_controlador.py` + `vista/login_vista.py` | Inicio de sesión del bibliotecario (con clic o tecla `Enter`). |
 | `controlador/principal_controlador.py` + `vista/principal_vista.py` | Ventana principal, buscador en tiempo real, cuadrícula de libros, carrito en memoria y menú superior. |
 | `controlador/anadir_libro_controlador.py` + `vista/anadir_libro_vista.py` | Formulario de alta y edición de libros, etiquetas y selección de portada. |
@@ -1031,7 +1046,7 @@ El sistema se construyó de abajo hacia arriba (primero datos y rutas, luego ven
 | `controlador/prestar_controlador.py` + `vista/prestar_vista.py` | Selección de lector, plazos de 1–30 días, quitar/vaciar carrito, verificación de castigo y confirmación del préstamo. |
 | `controlador/recibir_libros_controlador.py` + `vista/recibir_libros_vista.py` | Listado de lectores con adeudo, selección de libros entregados, cálculo de multas/castigos y actualización de inventario. |
 | `controlador/ubicaciones_controlador.py` + `vista/ubicaciones_vista.py` | Mapa visual de estantes (`A`–`Z`, Lados 1 y 2), alta/baja de filas y estantes, y asistente de reubicación masiva. |
-| `tests/` *(siguiente paso de código)* | Carpeta prevista para la suite de pruebas unitarias con `unittest` (`test_caja_blanca.py` y `test_caja_negra.py`). |
+| `tests/` (`utilidades.py`, `test_caja_blanca.py`, `test_caja_negra.py`) | Suite de pruebas unitarias con `unittest` (14 casos de caja blanca y 14 de caja negra sobre BD temporal aislada). |
 | `recursos/imagenes/` y `recursos/sonidos/` | Imágenes de portada `<CODIGO>.<ext>` y archivo de audio `exito.wav`. |
 | `iniciar.bat` / `iniciar.sh` | Lanzadores automáticos para Windows y Linux/macOS con soporte para `.venv`. |
 | `construir_exe.bat` | Generador del ejecutable independiente `dist\Biblioteca\Biblioteca.exe` con PyInstaller. |
@@ -1048,7 +1063,7 @@ Además, al guardar una portada se borra cualquier imagen anterior del mismo có
 
 ### 5.5 Revisión Interna y Correcciones Aplicadas Durante el Desarrollo
 
-Antes de pasar al diseño de la suite formal de pruebas unitarias (`unittest`), se realizó una revisión interna completa del código en la que se detectaron y corrigieron **13 errores** de funcionamiento, integridad y portabilidad:
+Antes de cerrar la entrega y la suite formal de pruebas unitarias (`unittest`), se realizó una revisión interna completa del código en la que se detectaron y corrigieron **14 puntos** de funcionamiento, integridad, adaptabilidad y portabilidad:
 
 | # | Módulo(s) | Problema Encontrado | Corrección Aplicada |
 | :---: | :--- | :--- | :--- |
@@ -1064,7 +1079,8 @@ Antes de pasar al diseño de la suite formal de pruebas unitarias (`unittest`), 
 | **10** | Ubicaciones (`ubicaciones_controlador.py`, `modelos.py`) | Borrar un estante no pedía confirmación, dejaba libros apuntando a lugares borrados y permitía crear estantes más allá de la letra `Z`. | Se agregó confirmación con conteo de libros afectados, limpieza de ubicación (`NULL`), tope `A`–`Z` y bloqueo de *mover* si no hay destinos. |
 | **11** | Validaciones de formularios | Permitía registrar lectores con identificación repetida, textos con solo espacios, etiquetas con espacios y códigos con símbolos inválidos. | Se validó unicidad de identificación, limpieza con `.strip()`, formato de etiquetas y bloqueo de símbolos reservados en códigos. |
 | **12** | Devoluciones (`recibir_libros_controlador.py`) | Aparecían deudores de libros ya eliminados y las multas se mostraban con un solo decimal (`$40.0`). | Se filtraron solo libros existentes con `JOIN Libros` y se formateó el monto a dos decimales (`$40.00`). |
-| **13** | Usabilidad y lanzadores (`login`, audio, `iniciar.bat`/`iniciar.sh`) | No dejaba iniciar sesión con `Enter`, avisaba errores si faltaba el audio y los scripts fallaban en Linux modernos o rutas de red. | Se conectó la tecla `Enter`, se comprobó la existencia de `exito.wav` y se mejoraron `iniciar.bat` e `iniciar.sh` con soporte `.venv` y validación de Python 3.9+. |
+| **13** | Usabilidad y lanzadores (`login`, audio, `iniciar.bat`/`iniciar.sh`) | No dejaba iniciar sesión con `Enter`, avisaba errores si faltaba el audio y los scripts fallaban en Linux modernos o rutas de red. | Se conectó la tecla `Enter`, se comprobó la existencia de `exito.wav` y se mejoraron `iniciar.bat`, `iniciar.sh` y `construir_exe.bat` con soporte `.venv` y validación de Python 3.9+. |
+| **14** | Interfaz adaptativa, sesión y sincronización entre ventanas | La cuadrícula era fija de 4 columnas, no había botón para cerrar sesión y editar/borrar libros o mover ubicaciones podía dejar datos viejos en ventanas abiertas. | Cuadrícula responsiva por ancho real sin deformar tarjetas, formularios adaptables con scroll, botón *Cerrar sesión*, coincidencia exacta de etiquetas y sincronización en vivo entre catálogo, detalles, ubicaciones y carrito. |
 
 ---
 
@@ -1077,10 +1093,10 @@ Para comprobar que el sistema cumple sus requisitos de forma confiable, las prue
 - **Pruebas de Caja Blanca:** revisan cómo funciona el código *por dentro*. Comprueban condiciones (`if/else`), manejo de errores, transacciones de base de datos y cálculos internos.
 - **Pruebas de Caja Negra:** revisan cómo se comporta el sistema *desde fuera*, como lo usaría el bibliotecario. Solo importa qué datos entran y qué resultado visible produce cada función según los requisitos (`RF` y `RNF`), probando valores normales y valores límite.
 
-**Condiciones de ejecución y ajustes menores previstos para el código:**
-- **Base de datos temporal aislada:** cada prueba creará en `setUp()` una carpeta temporal (`tempfile.TemporaryDirectory`) con su propia base de datos SQLite y carpeta de imágenes, borrando todo en `tearDown()`. Así nunca se modifican los datos reales de `biblioteca.db`.
-- **Pequeña refactorización para `CB-10`:** actualmente el cálculo de retraso, multa y castigo vive dentro de `ControladorRecibirLibros.procesar_devolucion()` junto con los elementos gráficos de PyQt6. Al implementar las pruebas, se extraerá esa fórmula a una función independiente (`calcular_retraso_y_multa`) para probarla directamente sin abrir ventanas.
-- **Organización prevista:** `tests/test_caja_blanca.py` y `tests/test_caja_negra.py`, ejecutables en Windows y Linux con:
+**Condiciones de ejecución de la suite:**
+- **Base de datos temporal aislada (`tests/utilidades.py`):** cada prueba crea en `setUp()` una carpeta temporal (`tempfile.TemporaryDirectory`) con su propia base de datos SQLite y carpeta de imágenes, borrando todo en `tearDown()`. Así nunca se modifican los datos reales de `biblioteca.db`.
+- **Función pura para `CB-10` (`modelo/reglas.py`):** el cálculo de retraso, multa y castigo está separado en `calcular_retraso_y_multa(fecha_limite, ahora)` y es utilizado por `ControladorRecibirLibros.procesar_devolucion()`, lo que permite probar todos los casos de retraso directamente sin abrir ventanas.
+- **Archivos de la suite:** `tests/test_caja_blanca.py` y `tests/test_caja_negra.py`, ejecutables en Windows y Linux con:
   ```bash
   python -m unittest discover -s tests -v
   ```
@@ -1100,7 +1116,7 @@ Para comprobar que el sistema cumple sus requisitos de forma confiable, las prue
 | **CB-07** | `ModeloLectores.obtener_castigo()` | 3 ramas: valor `NULL`, fecha vencida (`< hoy`) y fecha vigente (`>= hoy`) | Probar lector sin castigo, con castigo vencido (ayer) y con castigo activo (dentro de 5 días). | Retorna `None` en los dos primeros casos y la fecha `YYYY-MM-DD` en el tercero. |
 | **CB-08** | `ModeloPrestamos.registrar_prestamo()` | Validaciones de existencia (`fila is None`), stock (`<= 0`), rollback y `+5 horas` | 1) Carrito con libro A (stock 1) y libro B (stock 0); 2) Carrito con libro inexistente; 3) Préstamo válido de 5 días. | 1) Lanza `ValueError` y revierte todo (libro A conserva stock 1); 2) Lanza `ValueError`; 3) Crea préstamo `ACTIVO`, resta stock y fija límite `salida + 5 días + 5 horas`. |
 | **CB-09** | `ModeloPrestamos.devolver_libro()` | Tope `MIN(cantidad_total, cantidad_disponible + 1)`, cambio a `FINALIZADO` y `if aplicar_castigo` | Préstamo con 2 libros: 1) Devolver el primero sin castigo; 2) Devolver el segundo con castigo activo. | 1) El folio sigue `ACTIVO` y sin castigo; 2) El folio pasa a `FINALIZADO`, el stock no rebasa el total y guarda castigo `hoy + 7 días`. |
-| **CB-10** | `calcular_retraso_y_multa()` *(extraída de `procesar_devolucion`)* | Ramas `ahora > limite`, fracción de día (`seconds > 0`) y `dias_retraso > 2` | Probar entrega `-1 h` (a tiempo), `+10 seg`, `+2 días exactos` y `+2 días 1 seg`. | A tiempo: `0 días / $0.00 / sin castigo`; `+10 seg`: `1 día / $20.00 / sin castigo`; `+2d 0s`: `2 días / $40.00 / sin castigo`; `+2d 1s`: `3 días / $60.00 / con castigo`. |
+| **CB-10** | `modelo.reglas.calcular_retraso_y_multa()` | Ramas `ahora > limite`, fracción de día (`seconds > 0`) y `dias_retraso > 2` | Probar entrega `-1 h` (a tiempo), `+10 seg`, `+2 días exactos` y `+2 días 1 seg`. | A tiempo: `0 días / $0.00 / sin castigo`; `+10 seg`: `1 día / $20.00 / sin castigo`; `+2d 0s`: `2 días / $40.00 / sin castigo`; `+2d 1s`: `3 días / $60.00 / con castigo`. |
 | **CB-11** | `ModeloUbicaciones.eliminar_estante()` y `eliminar_ultima_separacion()` | Limpieza previa `id_ubicacion = NULL` y orden numérico `CAST(separacion AS INTEGER)` | Estante `A` con separaciones `1..10` y 2 libros asignados: 1) Borrar última separación; 2) Borrar estante completo. | 1) Borra la separación `10` (y no la `'9'`); 2) Deja los 2 libros con `id_ubicacion = NULL` y borra todo el estante `A`. |
 | **CB-12** | `rutas.guardar_portada()` y `borrar_portadas()` | Extensión en mayúsculas, extensión no válida, reemplazo y `samefile` | 1) Guardar `.JPG`; 2) Reemplazar por `.png`; 3) Guardar `.webp`; 4) Guardar el mismo archivo ya existente. | 1) Crea `<COD>.jpg`; 2) Borra `.jpg` y guarda `.png`; 3) Normaliza a `.png`; 4) Retorna la ruta sin borrar ni fallar. |
 | **CB-13** | Lógica del carrito (`ControladorPrincipal`: `anadir_al_carrito`, `quitar_del_carrito`, `vaciar_carrito`) | Condiciones `len >= 3` y libro ya presente en `carrito_libros` | Agregar 3 libros distintos, intentar agregar un libro repetido, intentar agregar un 4.º libro, quitar 1 y vaciar. | Los 3 primeros retornan `True`; el repetido y el 4.º retornan `False`; al quitar/vaciar se actualiza la lista correctamente. |
@@ -1143,7 +1159,7 @@ Para comprobar que el sistema cumple sus requisitos de forma confiable, las prue
 | **RF-08** | Carrito de préstamos (máx. 3, quitar y vaciar) | `CB-13` | `CN-09` | `ControladorPrincipal`, `ControladorPrestar` |
 | **RF-09** | Registro seguro de préstamos y bloqueo por castigo | `CB-07`, `CB-08` | `CN-10` | `ModeloLectores`, `ModeloPrestamos`, `ControladorPrestar` |
 | **RF-10** | Devoluciones parciales y totales | `CB-09` | `CN-11` | `ModeloLectores`, `ModeloPrestamos`, `ControladorRecibirLibros` |
-| **RF-11** | Cálculo de retraso, multas y castigo de 7 días | `CB-07`, `CB-09`, `CB-10` | `CN-12` | `ModeloPrestamos`, `ControladorRecibirLibros` |
+| **RF-11** | Cálculo de retraso, multas y castigo de 7 días | `CB-07`, `CB-09`, `CB-10` | `CN-12` | `modelo/reglas.py`, `ModeloPrestamos`, `ControladorRecibirLibros` |
 | **RF-12** | Mapa de estantes (`A`–`Z`) y reubicación masiva | `CB-11` | `CN-13` | `ModeloUbicaciones`, `ModeloLibros`, `ControladorUbicaciones` |
 | **RNF-01** | Portabilidad sin rutas fijas | `CB-12` | `CN-14` | `rutas.py` |
 | **RNF-02** | Creación automática de BD y datos iniciales | `CB-02` | `CN-14` | `database/conexion.py`, `main.py` |
@@ -1207,72 +1223,73 @@ Para comprobar que el sistema cumple sus requisitos de forma confiable, las prue
 
 ## 7. Manual de Usuario (Operación del Sistema)
 
-### 7.1 Inicio de Sesión
+### 7.1 Inicio y Cierre de Sesión
 1. Abra el programa haciendo doble clic en **`iniciar.bat`** en Windows (o ejecutando `./iniciar.sh` / `bash iniciar.sh` en Linux/macOS, o **`Biblioteca.exe`** si usa la versión compilada).
-2. En la ventana **acceso al sistema**, escriba el usuario y contraseña (por defecto: usuario `admin`, contraseña `1234`).
-3. Haga clic en **ingresar** o presione `Enter`.
+2. En la ventana **Acceso al Sistema**, escriba el usuario y contraseña (por defecto: usuario `admin`, contraseña `1234`).
+3. Haga clic en **Ingresar** o presione `Enter`.
+4. Cuando termine su turno, pulse **Cerrar sesión** en la esquina superior derecha del panel principal para cerrar cualquier ventana abierta y regresar de forma segura a la pantalla de acceso.
 
 ### 7.2 Pantalla Principal y Búsqueda Inteligente
 Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zonas:
-- **Barra superior:** buscador en tiempo real, botón **buscar** y botón **carrito de prestamos (N)**.
+- **Barra superior:** buscador en tiempo real (con botón `✕` para limpiar el filtro), botón **Buscar** y botón **Carrito de préstamos (N)**.
   - Puede escribir parte del título, el código del libro o una etiqueta (por ejemplo `#CIENCIA`).
   - Primero aparecen las coincidencias directas y después libros similares que comparten etiquetas.
-- **Barra de herramientas:** accesos a *anadir libro*, *anadir usuario*, *editar usuario*, *recibir libros* y *gestionar ubicaciones*.
-- **Catálogo en cuadrícula:** tarjetas con portada, título, etiquetas y botón **ver detalles**.
+- **Barra de herramientas:** accesos a *Añadir libro*, *Añadir usuario*, *Editar usuario*, *Recibir libros* y *Gestionar ubicaciones*.
+- **Catálogo en cuadrícula:** tarjetas con portada, título, indicador de copias disponibles (*Disponibles* / *Agotado*), etiquetas y botón **Ver detalles**.
 
 ### 7.3 Gestión de Libros y Portadas
 - **Añadir un libro nuevo:**
-  1. Haga clic en **anadir libro**.
+  1. Haga clic en **Añadir libro**.
   2. Llene título, código único (sin símbolos como `/` o `:`), ubicación, cantidad total, páginas y autor/creador.
-  3. Si desea agregar portada, pulse **seleccionar imagen** y elija un archivo `.png`, `.jpg` o `.jpeg`.
-  4. Agregue etiquetas existentes con **agregar** o cree una nueva escribiendo el nombre y pulsando **crear nueva** (el símbolo `#` se agrega solo).
-  5. Pulse **guardar libro en sistema**.
+  3. Si desea agregar portada, pulse **Seleccionar imagen** y elija un archivo `.png`, `.jpg` o `.jpeg`.
+  4. Agregue etiquetas existentes con **Agregar**, cree una nueva escribiendo el nombre y pulsando **Crear nueva** (o `Enter`), o use **Limpiar** si desea quitar las etiquetas seleccionadas.
+  5. Pulse **Guardar libro en sistema**.
 - **Ver detalles, editar o eliminar:**
-  1. En cualquier tarjeta del catálogo, pulse **ver detalles**.
-  2. Desde ahí puede **cambiar portada**, **borrar portada**, **editar datos / cambiar lugar**, **anadir a lista de prestamo**, **prestar a usuario** o **eliminar libro del sistema**.
+  1. En cualquier tarjeta del catálogo, pulse **Ver detalles**.
+  2. Desde ahí puede **Cambiar portada**, **Borrar portada**, **Editar datos / Cambiar lugar**, **Añadir a lista de préstamo**, **Prestar a usuario** o **Eliminar libro del sistema**.
   3. *Nota:* Si el libro tiene ejemplares prestados sin devolver, el sistema no permitirá eliminarlo ni bajar la cantidad total por debajo de las copias prestadas.
 
 ### 7.4 Registro y Edición de Lectores
 - **Registrar nuevo lector:**
-  1. Haga clic en **anadir usuario**.
+  1. Haga clic en **Añadir usuario**.
   2. Elija el tipo de registro:
      - `escuela`: pide código de estudiante y carrera.
      - `publico general`: pide CURP y oculta el campo de carrera.
   3. Escriba el nombre completo (sin números) y un teléfono de exactamente **10 dígitos**.
-  4. Pulse **guardar usuario**. Si esa identificación ya existe, el sistema mostrará un aviso.
+  4. Pulse **Guardar usuario**. Si esa identificación ya existe, el sistema mostrará un aviso.
 - **Editar lector existente:**
-  1. Haga clic en **editar usuario**.
+  1. Haga clic en **Editar usuario**.
   2. Busque al lector por nombre, identificación o teléfono y selecciónelo en la lista.
-  3. Modifique los datos necesarios y pulse **guardar cambios**.
+  3. Modifique los datos necesarios y pulse **Guardar cambios**.
 
 ### 7.5 Registro de Préstamos (Carrito)
-1. En la ficha de detalles de cada libro, pulse **anadir a lista de prestamo** (máximo 3 libros) o **prestar a usuario** para abrir el carrito directamente.
-2. En la ventana **prestar libros a usuario**:
+1. En la ficha de detalles de cada libro, pulse **Añadir a lista de préstamo** (máximo 3 libros) o **Prestar a usuario** para abrir el carrito directamente.
+2. En la ventana **Prestar Libros a Usuario**:
    - Busque y elija al lector.
-   - Ajuste el plazo de cada libro (`dias: 1` a `30`).
-   - Si necesita corregir la selección, use **quitar** junto a un libro o **vaciar carrito**.
-3. Pulse **confirmar prestamo**.
+   - Ajuste el plazo de cada libro (`Días: 1` a `30`).
+   - Si necesita corregir la selección, use **Quitar** junto a un libro o **Vaciar carrito**.
+3. Pulse **Confirmar préstamo**.
    - Si el lector está castigado, el programa avisa hasta qué fecha dura el bloqueo y cancela el préstamo.
    - Si todo está correcto, suena el audio de confirmación, el carrito se vacía y las copias disponibles se actualizan al momento.
 
 ### 7.6 Recepción de Devoluciones, Multas y Sanciones
-1. Haga clic en **recibir libros** en la pantalla principal.
+1. Haga clic en **Recibir libros** en la pantalla principal.
 2. Busque y seleccione al lector (solo salen lectores con libros pendientes).
 3. Marque la casilla junto a cada libro que está devolviendo. Cada uno muestra su fecha y hora límite en español.
-4. Pulse **confirmar devolucion seleccionada**.
-5. Aparecerá un **resumen de devolucion** con:
+4. Pulse **Confirmar devolución seleccionada**.
+5. Aparecerá un **Resumen de Devolución** con:
    - Cantidad de libros devueltos.
    - Multa total a cobrar (si hubo retraso: \$20.00 MXN por día o fracción por cada libro).
    - Aviso de bloqueo por 7 días si algún libro superó los 2 días de retraso.
 
 ### 7.7 Administración del Mapa de Ubicaciones
-1. Haga clic en **gestionar ubicaciones**.
-2. Elija un estante en **estante actual** para ver sus espacios en `LADO 1 (IZQUIERDO)` y `LADO 2 (DERECHO)` (por ejemplo `A1-1`, `A2-1`).
+1. Haga clic en **Gestionar ubicaciones**.
+2. Elija un estante en **Estante actual** para ver sus espacios en `Lado 1 (Izquierdo)` y `Lado 2 (Derecho)` (por ejemplo `A1-1`, `A2-1`).
 3. Opciones disponibles:
-   - **anadir separacion:** agrega un nuevo nivel en ambos lados del estante actual.
-   - **borrar ultima separacion:** elimina el nivel más alto; si hay libros asignados ahí, abre una ventana para moverlos a otra ubicación o dejarlos sin lugar asignado.
-   - **crear nuevo estante:** agrega la siguiente letra de estante (`A` hasta `Z`) con su primera separación.
-   - **borrar estante:** pide confirmación indicando cuántos libros se quedarán sin ubicación y elimina el estante completo.
+   - **Añadir separación:** agrega un nuevo nivel en ambos lados del estante actual.
+   - **Borrar última separación:** elimina el nivel más alto; si hay libros asignados ahí, abre una ventana para moverlos a otra ubicación o dejarlos sin lugar asignado.
+   - **Crear nuevo estante:** agrega la siguiente letra de estante (`A` hasta `Z`) con su primera separación.
+   - **Borrar estante:** pide confirmación indicando cuántos libros se quedarán sin ubicación y elimina el estante completo.
 
 ---
 
@@ -1340,7 +1357,7 @@ Para hacer un respaldo, solo cierre el programa y copie ambos elementos a una me
 
 El **Sistema de Gestión de Biblioteca Universitaria** desarrollado por el **Equipo 4** ofrece una herramienta práctica, sencilla de trasladar y lista para usarse en el trabajo diario de una biblioteca académica. En un solo programa reúne el catálogo visual con portadas, la búsqueda inteligente por etiquetas, el registro de estudiantes y público general, el mapa de estantes, el carrito de préstamos y el cálculo automático de multas y castigos.
 
-Trabajar con una **metodología iterativa e incremental en 3 semanas** y organizar el código con el patrón **MVC** permitió construir el sistema paso a paso, detectar y corregir 13 fallos importantes antes de la entrega y preparar un plan de pruebas claro y verificable. Con los **28 casos de prueba unitarios diseñados en `unittest` (14 de caja blanca y 14 de caja negra)** y su matriz de trazabilidad completa, el proyecto queda listo para la etapa final de codificación de pruebas, llenado de resultados en la matriz de cumplimiento y ajustes menores en la interfaz.
+Trabajar con una **metodología iterativa e incremental en 3 semanas** y organizar el código con el patrón **MVC** permitió construir el sistema paso a paso, detectar y corregir 14 mejoras y fallos importantes antes de la entrega y desarrollar una suite completa de pruebas unitarias. Con los **28 casos de prueba unitarios implementados en `unittest` (14 de caja blanca y 14 de caja negra)** dentro de la carpeta `tests/` y su matriz de trazabilidad completa, el proyecto cuenta con una base sólida y verificable lista para el registro final de resultados en la matriz de cumplimiento.
 
 ### Trabajo Futuro
 

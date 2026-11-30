@@ -1,3 +1,12 @@
+from PyQt6.QtCore import Qt
+from vista.estilos import (
+    ESTILO_MENSAJE,
+    ESTILO_VENTANA,
+    ajustar_y_centrar,
+    aplicar_cursor_mano,
+    marcar_peligro,
+    marcar_secundario,
+)
 from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -7,193 +16,76 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QGridLayout,
     QScrollArea,
-    QMessageBox
+    QSizePolicy,
+    QMessageBox,
 )
 
-# ventana para gestionar ubicaciones
-class VistaUbicaciones(QWidget):
 
-    # inicia la interfaz
+class VistaUbicaciones(QWidget):
     def __init__(self):
         super().__init__()
+        self.setWindowTitle("Gestionar Mapa de Ubicaciones")
+        self.setMinimumSize(620, 400)
+        self.setStyleSheet(ESTILO_VENTANA)
 
-        # titulo de ventana
-        self.setWindowTitle(
-            "gestionar mapa de ubicaciones"
-        )
-
-        # tamano de ventana
-        self.resize(700, 600)
-
-        # estilos generales
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #141414;
-                color: #ffffff;
-                font-family: Arial, Helvetica, sans-serif;
-            }
-
-            QComboBox {
-                background-color: #2b2b2b;
-                border: 1px solid #444;
-                border-radius: 4px;
-                padding: 8px;
-                font-size: 14px;
-                color: white;
-            }
-
-            QPushButton {
-                background-color: #333333;
-                color: white;
-                font-weight: bold;
-                border-radius: 4px;
-                padding: 8px 15px;
-                font-size: 14px;
-            }
-
-            QPushButton:hover {
-                background-color: #444444;
-            }
-
-            QScrollArea {
-                border: none;
-            }
-        """)
-
-        # layout principal
         self.plantilla = QVBoxLayout()
+        self.plantilla.setContentsMargins(20, 20, 20, 20)
+        self.plantilla.setSpacing(14)
 
-        # layout de controles
         self.controles = QHBoxLayout()
+        self.controles.setSpacing(8)
 
-        # etiqueta de estante
-        self.etiqueta_estante = QLabel(
-            "estante actual"
-        )
-
-        # lista de estantes
+        self.etiqueta_estante = QLabel("Estante actual:")
         self.combo_estante = QComboBox()
+        self.combo_estante.setMinimumWidth(65)
 
-        # boton para agregar separacion
-        self.boton_nueva_separacion = QPushButton(
-            "anadir separacion"
-        )
+        self.boton_nueva_separacion = QPushButton("Añadir separación")
+        self.boton_eliminar_separacion = QPushButton("Borrar última separación")
+        self.boton_nuevo_estante = QPushButton("Crear nuevo estante")
+        self.boton_eliminar_estante = QPushButton("Borrar estante")
 
-        # boton para borrar separacion
-        self.boton_eliminar_separacion = QPushButton(
-            "borrar ultima separacion"
-        )
+        marcar_secundario(self.boton_nueva_separacion)
+        marcar_secundario(self.boton_eliminar_separacion)
+        marcar_secundario(self.boton_nuevo_estante)
+        marcar_peligro(self.boton_eliminar_estante)
 
-        # boton para crear estante
-        self.boton_nuevo_estante = QPushButton(
-            "crear nuevo estante"
-        )
+        for boton in (
+            self.boton_nueva_separacion,
+            self.boton_eliminar_separacion,
+            self.boton_nuevo_estante,
+            self.boton_eliminar_estante,
+        ):
+            boton.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
-        # boton para eliminar estante
-        self.boton_eliminar_estante = QPushButton(
-            "borrar estante"
-        )
+        self.controles.addWidget(self.etiqueta_estante)
+        self.controles.addWidget(self.combo_estante)
+        self.controles.addWidget(self.boton_nueva_separacion)
+        self.controles.addWidget(self.boton_eliminar_separacion)
+        self.controles.addWidget(self.boton_nuevo_estante)
+        self.controles.addWidget(self.boton_eliminar_estante)
 
-        # cambia color del boton eliminar
-        self.boton_eliminar_estante.setStyleSheet(
-            "background-color: #7a0000;"
-        )
+        self.plantilla.addLayout(self.controles)
 
-        # agrega widgets al layout
-        self.controles.addWidget(
-            self.etiqueta_estante
-        )
-
-        self.controles.addWidget(
-            self.combo_estante
-        )
-
-        self.controles.addWidget(
-            self.boton_nueva_separacion
-        )
-
-        self.controles.addWidget(
-            self.boton_eliminar_separacion
-        )
-
-        self.controles.addWidget(
-            self.boton_nuevo_estante
-        )
-
-        self.controles.addWidget(
-            self.boton_eliminar_estante
-        )
-
-        # agrega controles al layout principal
-        self.plantilla.addLayout(
-            self.controles
-        )
-
-        # area con scroll
         self.area_scroll = QScrollArea()
-
-        # permite ajustar contenido
         self.area_scroll.setWidgetResizable(True)
 
-        # contenedor del mapa
         self.contenedor_mapa = QWidget()
-
-        # cuadricula del mapa
         self.cuadricula_mapa = QGridLayout()
+        self.cuadricula_mapa.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter)
+        self.cuadricula_mapa.setHorizontalSpacing(48)
+        self.cuadricula_mapa.setVerticalSpacing(10)
 
-        # coloca layout en contenedor
-        self.contenedor_mapa.setLayout(
-            self.cuadricula_mapa
-        )
+        self.contenedor_mapa.setLayout(self.cuadricula_mapa)
+        self.area_scroll.setWidget(self.contenedor_mapa)
+        self.plantilla.addWidget(self.area_scroll, stretch=1)
 
-        # coloca contenedor en scroll
-        self.area_scroll.setWidget(
-            self.contenedor_mapa
-        )
-
-        # agrega scroll al layout
-        self.plantilla.addWidget(
-            self.area_scroll
-        )
-
-        # coloca layout principal
         self.setLayout(self.plantilla)
+        ajustar_y_centrar(self, 780, 600)
+        aplicar_cursor_mano(self)
 
-    # muestra mensajes emergentes
     def mostrar_mensaje(self, titulo, mensaje):
-
-        # crea caja de mensaje
         caja = QMessageBox(self)
-
-        # coloca titulo
         caja.setWindowTitle(titulo)
-
-        # coloca mensaje
         caja.setText(mensaje)
-
-        # estilos de la caja
-        caja.setStyleSheet("""
-            QMessageBox {
-                background-color: #2b2b2b;
-            }
-
-            QLabel {
-                color: #ffffff;
-                font-size: 14px;
-            }
-
-            QPushButton {
-                background-color: #E50914;
-                color: white;
-                font-weight: bold;
-                border-radius: 4px;
-                padding: 8px 15px;
-            }
-
-            QPushButton:hover {
-                background-color: #f40612;
-            }
-        """)
-
-        # muestra mensaje
+        caja.setStyleSheet(ESTILO_MENSAJE)
         caja.exec()

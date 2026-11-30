@@ -1,125 +1,69 @@
+from vista.estilos import (
+    ESTILO_MENSAJE,
+    ESTILO_VENTANA,
+    ajustar_y_centrar,
+    aplicar_cursor_mano,
+    envolver_centrado,
+)
 from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
-    QMessageBox
+    QMessageBox,
 )
+from PyQt6.QtCore import Qt
 
-# ventana de inicio de sesion
+
 class VistaLogin(QWidget):
-
-    # inicia la interfaz
     def __init__(self):
         super().__init__()
+        self.setWindowTitle("Acceso al Sistema")
+        self.setMinimumSize(320, 310)
+        self.setStyleSheet(ESTILO_VENTANA)
 
-        # titulo de ventana
-        self.setWindowTitle("acceso al sistema")
-
-        # tamano de ventana
-        self.resize(300, 250)
-
-        # estilos generales
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #141414;
-                color: #ffffff;
-                font-family: Arial, Helvetica, sans-serif;
-            }
-
-            QLineEdit {
-                background-color: #2b2b2b;
-                border: 1px solid #444;
-                border-radius: 4px;
-                padding: 8px;
-                font-size: 14px;
-            }
-
-            QPushButton {
-                background-color: #E50914;
-                color: white;
-                font-weight: bold;
-                border-radius: 4px;
-                padding: 8px 15px;
-                font-size: 14px;
-            }
-
-            QPushButton:hover {
-                background-color: #f40612;
-            }
-        """)
-
-        # layout principal
         plantilla = QVBoxLayout()
+        plantilla.setContentsMargins(30, 25, 30, 25)
+        plantilla.setSpacing(8)
 
-        # etiqueta de usuario
-        self.etiqueta_usuario = QLabel("usuario")
-
-        # entrada de usuario
-        self.entrada_usuario = QLineEdit()
-
-        # etiqueta de contrasena
-        self.etiqueta_contrasena = QLabel("contrasena")
-
-        # entrada de contrasena
-        self.entrada_contrasena = QLineEdit()
-
-        # oculta caracteres de contrasena
-        self.entrada_contrasena.setEchoMode(
-            QLineEdit.EchoMode.Password
+        self.etiqueta_titulo = QLabel("BIBLIOTECA")
+        self.etiqueta_titulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.etiqueta_titulo.setStyleSheet(
+            "color: #E50914; font-size: 26px; font-weight: 900; letter-spacing: 3px; margin-bottom: 4px;"
         )
+        self.etiqueta_subtitulo = QLabel("Acceso para el Personal")
+        self.etiqueta_subtitulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.etiqueta_subtitulo.setStyleSheet("color: #aaaaaa; font-size: 12px; margin-bottom: 12px;")
+        plantilla.addWidget(self.etiqueta_titulo)
+        plantilla.addWidget(self.etiqueta_subtitulo)
 
-        # boton ingresar
-        self.boton_ingresar = QPushButton("ingresar")
+        self.etiqueta_usuario = QLabel("Usuario")
+        self.entrada_usuario = QLineEdit()
+        self.entrada_usuario.setPlaceholderText("Escribe tu usuario")
 
-        # agrega widgets al layout
+        self.etiqueta_contrasena = QLabel("Contraseña")
+        self.entrada_contrasena = QLineEdit()
+        self.entrada_contrasena.setPlaceholderText("Escribe tu contraseña")
+        self.entrada_contrasena.setEchoMode(QLineEdit.EchoMode.Password)
+
+        self.boton_ingresar = QPushButton("Ingresar")
+
         plantilla.addWidget(self.etiqueta_usuario)
         plantilla.addWidget(self.entrada_usuario)
-
         plantilla.addWidget(self.etiqueta_contrasena)
         plantilla.addWidget(self.entrada_contrasena)
-
+        plantilla.addSpacing(10)
         plantilla.addWidget(self.boton_ingresar)
 
-        # asigna layout a la ventana
-        self.setLayout(plantilla)
+        self.setLayout(envolver_centrado(plantilla, ancho_maximo=380, centrar_vertical=True))
+        ajustar_y_centrar(self, 380, 350)
+        aplicar_cursor_mano(self)
+        self.entrada_usuario.setFocus()
 
-    # muestra mensajes en pantalla
     def mostrar_mensaje(self, titulo, mensaje):
-
-        # crea caja de mensaje
         caja = QMessageBox(self)
-
-        # coloca titulo
         caja.setWindowTitle(titulo)
-
-        # coloca mensaje
         caja.setText(mensaje)
-
-        # estilos de la caja
-        caja.setStyleSheet("""
-            QMessageBox {
-                background-color: #2b2b2b;
-            }
-
-            QLabel {
-                color: #ffffff;
-                font-size: 14px;
-            }
-
-            QPushButton {
-                background-color: #E50914;
-                color: white;
-                font-weight: bold;
-                border-radius: 4px;
-                padding: 8px 15px;
-            }
-
-            QPushButton:hover {
-                background-color: #f40612;
-            }
-        """)
-
-        # muestra mensaje
+        caja.setStyleSheet(ESTILO_MENSAJE)
         caja.exec()

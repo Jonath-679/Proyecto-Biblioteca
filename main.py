@@ -33,12 +33,12 @@ def manejador_errores(
 
     # titulo de ventana
     caja_error.setWindowTitle(
-        "error critico en el sistema"
+        "Error Crítico en el Sistema"
     )
 
     # mensaje principal
     caja_error.setText(
-        "ocurrio un error inesperado toma captura de esto:"
+        "Ocurrió un error inesperado. Toma captura de los detalles:"
     )
 
     # detalles completos del error

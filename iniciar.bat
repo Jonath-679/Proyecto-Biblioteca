@@ -1,12 +1,12 @@
 @echo off
 REM ==========================================================
-REM  Sistema de Biblioteca - Equipo 3
+REM  Sistema de Biblioteca - Equipo 4
 REM  Lanzador portable: doble clic para abrir el programa.
 REM  - Busca Python 3.9+ en la computadora (o usa .venv / venv)
 REM  - Instala PyQt6 automaticamente la primera vez
 REM  - Ejecuta main.py desde esta misma carpeta
 REM ==========================================================
-title Sistema de Biblioteca - Equipo 3
+title Sistema de Biblioteca - Equipo 4
 pushd "%~dp0" >nul 2>nul || (
     echo [ERROR] No se pudo acceder a la carpeta del proyecto.
     pause

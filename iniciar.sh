@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sistema de Biblioteca - Equipo 3
+# Sistema de Biblioteca - Equipo 4
 # Lanzador para Linux / macOS:  bash iniciar.sh  (o ./iniciar.sh)
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1

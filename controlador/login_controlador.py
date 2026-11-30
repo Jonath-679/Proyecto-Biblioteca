@@ -2,6 +2,7 @@ from vista.login_vista import VistaLogin
 from modelo.modelos import ModeloLogin
 from controlador.principal_controlador import ControladorPrincipal
 
+
 # clase que controla el inicio de sesion
 class ControladorLogin:
 
@@ -9,7 +10,7 @@ class ControladorLogin:
     def __init__(self):
         self.vista = VistaLogin()
         self.modelo = ModeloLogin()
-        
+
         # conecta boton con funcion
         self.vista.boton_ingresar.clicked.connect(self.verificar_ingreso)
 
@@ -29,7 +30,7 @@ class ControladorLogin:
 
         # verifica que no haya campos vacios
         if not usuario or not contrasena:
-            self.vista.mostrar_mensaje("error", "llena todos los campos")
+            self.vista.mostrar_mensaje("Error", "Llena todos los campos")
             return
 
         # revisa si el usuario existe
@@ -38,14 +39,12 @@ class ControladorLogin:
         # verifica si el acceso es correcto
         if usuario_valido:
 
-            # cierra ventana de login
-            self.vista.close()
-
-            # abre ventana principal
+            # abre ventana principal maximizada y luego cierra el login
             self.controlador_principal = ControladorPrincipal()
-            self.controlador_principal.vista.show()
+            self.controlador_principal.vista.showMaximized()
+            self.vista.close()
 
         else:
 
             # muestra mensaje de error
-            self.vista.mostrar_mensaje("error", "usuario o contrasena incorrectos")
+            self.vista.mostrar_mensaje("Error", "Usuario o contraseña incorrectos")
