@@ -1189,7 +1189,7 @@ La suite automatizada se ejecutó desde el entorno virtual del proyecto mediante
 
 #### Evidencia de Ejecución en Terminal (`unittest`)
 
-![Ejecución exitosa de las pruebas unitarias con unittest](unittest.png)
+![Ejecución exitosa de las pruebas unitarias con unittest](docs/unittest.png)
 *Figura 1: Evidencia de ejecución en terminal integrada de VS Code mostrando las 39 subpruebas aprobadas (`OK` en `1.232 s`).*
 
 #### Matriz de Cumplimiento vs. Resultado
@@ -1235,7 +1235,7 @@ La suite automatizada se ejecutó desde el entorno virtual del proyecto mediante
 3. Haga clic en **Ingresar** o presione `Enter`.
 4. Cuando termine su turno, pulse **Cerrar sesión** en la esquina superior derecha del panel principal para cerrar cualquier ventana abierta y regresar de forma segura a la pantalla de acceso.
 
-![Ventana de Acceso al Sistema](login.png)
+![Ventana de Acceso al Sistema](docs/login.png)
 *Figura 2: Pantalla de Acceso al Sistema con formulario centrado en tema oscuro.*
 
 ### 7.2 Pantalla Principal y Búsqueda Inteligente
@@ -1246,7 +1246,7 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
 - **Barra de herramientas:** accesos a *Añadir libro*, *Añadir usuario*, *Editar usuario*, *Recibir libros* y *Gestionar ubicaciones*.
 - **Catálogo en cuadrícula:** tarjetas con portada, título, indicador de copias disponibles (*Disponibles* / *Agotado*), etiquetas y botón **Ver detalles**.
 
-![Pantalla Principal y Catálogo Adaptativo](menu_principal.png)
+![Pantalla Principal y Catálogo Adaptativo](docs/menu_principal.png)
 *Figura 3: Panel principal maximizado mostrando el catálogo adaptativo con portadas, existencias disponibles y controles de sesión.*
 
 ### 7.3 Gestión de Libros y Portadas
@@ -1261,7 +1261,7 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
   2. Desde ahí puede **Cambiar portada**, **Borrar portada**, **Editar datos / Cambiar lugar**, **Añadir a lista de préstamo**, **Prestar a usuario** o **Eliminar libro del sistema**.
   3. *Nota:* Si el libro tiene ejemplares prestados sin devolver, el sistema no permitirá eliminarlo ni bajar la cantidad total por debajo de las copias prestadas.
 
-![Formulario Añadir Nuevo Libro](agregar_libro.png)
+![Formulario Añadir Nuevo Libro](docs/agregar_libro.png)
 *Figura 4: Ventana de alta de libros con selección de ubicación, carga de portada y administración de etiquetas.*
 
 ### 7.4 Registro y Edición de Lectores
@@ -1277,7 +1277,7 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
   2. Busque al lector por nombre, identificación o teléfono y selecciónelo en la lista.
   3. Modifique los datos necesarios y pulse **Guardar cambios**.
 
-![Formulario Añadir Nuevo Usuario](agregar_usuario.png)
+![Formulario Añadir Nuevo Usuario](docs/agregar_usuario.png)
 *Figura 5: Formulario adaptativo para el registro de estudiantes y público general.*
 
 ### 7.5 Registro de Préstamos (Carrito)
@@ -1300,7 +1300,7 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
    - Multa total a cobrar (si hubo retraso: \$20.00 MXN por día o fracción por cada libro).
    - Aviso de bloqueo por 7 días si algún libro superó los 2 días de retraso.
 
-![Ventana Recibir Libros Prestados](recibir_libros.png)
+![Ventana Recibir Libros Prestados](docs/recibir_libros.png)
 *Figura 6: Recepción de devoluciones filtrando lectores con préstamos pendientes y mostrando la fecha límite de entrega.*
 
 ### 7.7 Administración del Mapa de Ubicaciones
@@ -1312,7 +1312,7 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
    - **Crear nuevo estante:** agrega la siguiente letra de estante (`A` hasta `Z`) con su primera separación.
    - **Borrar estante:** pide confirmación indicando cuántos libros se quedarán sin ubicación y elimina el estante completo.
 
-![Ventana Gestionar Mapa de Ubicaciones](gestionar_ubicaciones.png)
+![Ventana Gestionar Mapa de Ubicaciones](docs/gestionar_ubicaciones.png)
 *Figura 7: Mapa visual del Estante A organizado en Lado 1 (Izquierdo) y Lado 2 (Derecho).*
 
 ---
