@@ -132,7 +132,7 @@ Desarrollar una aplicación de escritorio confiable, sencilla de usar y portable
 - Préstamos con carrito (máximo 3 libros por operación, de 1 a 30 días por libro).
 - Devoluciones totales o parciales con cálculo automático de multas (\$20.00 MXN por día de retraso) y bloqueo por 7 días si el retraso pasa de 2 días.
 - Sonido de confirmación al prestar o devolver y ventana de aviso con detalle del error si ocurre un fallo inesperado.
-- Funcionamiento portable en Windows y Linux (y compatible con macOS), generación opcional de `.exe` y plan formal de pruebas unitarias en `unittest`.
+- Funcionamiento portable en Windows y Linux (y compatible con macOS), generación opcional de `.exe` y suite automatizada de pruebas unitarias en `unittest` (caja blanca y caja negra).
 
 **Qué queda fuera de esta versión (se contempla como trabajo futuro en la Sección 9):**
 - Uso simultáneo desde varias computadoras en red (arquitectura cliente-servidor).
@@ -228,7 +228,7 @@ gantt
 | :---: | :---: | :--- | :--- |
 | **H1** | Semana 1 | **Núcleo, Base de Datos y Catálogo** | La base de datos se crea sola con sus datos iniciales, funciona el inicio de sesión, se muestra la cuadrícula de libros, busca por título/código/`#etiqueta` y permite gestionar libros y portadas. |
 | **H2** | Semana 2 | **Operación Bibliotecaria Completa** | Quedan integrados los módulos de lectores, carrito de préstamos (validando copias y castigos), devoluciones con multas y el mapa visual de estantes. |
-| **H3** | Semana 3 | **Estabilización, Pruebas y Entrega** | Código revisado y portable en Windows/Linux, lanzadores listos, plan y suite de pruebas `unittest` (caja blanca y negra) preparados y documentación completa. |
+| **H3** | Semana 3 | **Estabilización, Pruebas y Entrega** | Código revisado y portable en Windows/Linux, lanzadores listos, suite de pruebas `unittest` (caja blanca y negra) ejecutada con 100 % de aprobación y documentación completa. |
 
 ---
 
@@ -1074,9 +1074,9 @@ Antes de cerrar la entrega y la suite formal de pruebas unitarias (`unittest`), 
 | **5** | Edición de libros (`modelos.py`, `anadir_libro_controlador.py`) | Al editar un libro, las copias disponibles se reiniciaban al total, perdiendo el conteo de las copias prestadas. | Ahora se recalcula `disponibles = total - prestados` y se impide bajar el total por debajo de las copias prestadas. |
 | **6** | Eliminación de libros (`detalles_libro_controlador.py`) | Se podía borrar un libro con préstamos activos y aparecía una alerta falsa si el libro no tenía portada. | Se bloqueó el borrado cuando hay copias prestadas, se quita del carrito si estaba ahí y se borra la portada sin avisos extra. |
 | **7** | Préstamos y devoluciones (`modelo/modelos.py`) | Al prestar no se reconfirmaba el stock real ni se revertía si fallaba un libro del carrito; al devolver no se cerraba el préstamo como `FINALIZADO`. | Se validó el stock dentro de la misma transacción, se limitó el incremento al total de copias y se cerró el folio al devolver el último libro. |
-| **8** | Carrito (`prestar_vista.py`, `prestar_controlador.py`) | Una vez agregados libros al carrito no había opción para quitar uno solo ni vaciar la lista. | Se agregaron el botón **quitar** en cada libro y el botón **vaciar carrito**. |
+| **8** | Carrito (`prestar_vista.py`, `prestar_controlador.py`) | Una vez agregados libros al carrito no había opción para quitar uno solo ni vaciar la lista. | Se agregaron el botón **Quitar** en cada libro y el botón **Vaciar carrito**. |
 | **9** | Ficha de detalles (`detalles_libro_controlador.py`) | Mostraba datos guardados en memoria que podían quedar viejos y abría el carrito lleno sin avisar. | Se recargan los datos reales desde la BD antes de editar o prestar y se muestra aviso cuando el carrito ya tiene 3 libros. |
-| **10** | Ubicaciones (`ubicaciones_controlador.py`, `modelos.py`) | Borrar un estante no pedía confirmación, dejaba libros apuntando a lugares borrados y permitía crear estantes más allá de la letra `Z`. | Se agregó confirmación con conteo de libros afectados, limpieza de ubicación (`NULL`), tope `A`–`Z` y bloqueo de *mover* si no hay destinos. |
+| **10** | Ubicaciones (`ubicaciones_controlador.py`, `modelos.py`) | Borrar un estante no pedía confirmación, dejaba libros apuntando a lugares borrados y permitía crear estantes más allá de la letra `Z`. | Se agregó confirmación con conteo de libros afectados, limpieza de ubicación (`NULL`), tope `A`–`Z` y bloqueo de *Mover* si no hay destinos. |
 | **11** | Validaciones de formularios | Permitía registrar lectores con identificación repetida, textos con solo espacios, etiquetas con espacios y códigos con símbolos inválidos. | Se validó unicidad de identificación, limpieza con `.strip()`, formato de etiquetas y bloqueo de símbolos reservados en códigos. |
 | **12** | Devoluciones (`recibir_libros_controlador.py`) | Aparecían deudores de libros ya eliminados y las multas se mostraban con un solo decimal (`$40.0`). | Se filtraron solo libros existentes con `JOIN Libros` y se formateó el monto a dos decimales (`$40.00`). |
 | **13** | Usabilidad y lanzadores (`login`, audio, `iniciar.bat`/`iniciar.sh`) | No dejaba iniciar sesión con `Enter`, avisaba errores si faltaba el audio y los scripts fallaban en Linux modernos o rutas de red. | Se conectó la tecla `Enter`, se comprobó la existencia de `exito.wav` y se mejoraron `iniciar.bat`, `iniciar.sh` y `construir_exe.bat` con soporte `.venv` y validación de Python 3.9+. |
@@ -1173,51 +1173,57 @@ Para comprobar que el sistema cumple sus requisitos de forma confiable, las prue
 
 ### 6.5 Resultados Obtenidos — Matriz de Cumplimiento (`Cumplimiento <-> Resultado`)
 
-> **Estado actual:** los 28 casos diseñados con `unittest` están marcados como **Pendiente**. Una vez implementada y ejecutada la carpeta `tests/` (`python -m unittest discover -s tests -v`), se llenarán los resultados reales obtenidos en esta tabla.
+La suite automatizada se ejecutó desde el entorno virtual del proyecto mediante el comando `python3 -m unittest discover -s tests -v`. Los **28 casos de prueba diseñados** (`14` de caja blanca en `tests/test_caja_blanca.py` y `14` de caja negra en `tests/test_caja_negra.py`, desglosados en **39 subpruebas** que evalúan tanto la capa de datos como los controladores e interfaz en modo `offscreen`) finalizaron sin errores ni fallos sobre bases de datos SQLite temporales aisladas.
 
 #### Resumen de Ejecución
 
 | Indicador | Valor |
 | :--- | :---: |
-| **Total de casos diseñados** | `28` (`14` Caja Blanca + `14` Caja Negra) |
-| **Casos aprobados (`Cumple`)** | `Pendiente` |
-| **Casos fallidos (`No cumple`)** | `Pendiente` |
-| **Casos pendientes** | `28` |
-| **Porcentaje de cumplimiento** | `Pendiente` |
-| **Entorno y fecha de ejecución** | `Pendiente` |
+| **Total de casos diseñados** | `28` (`14` Caja Blanca + `14` Caja Negra — `39` subpruebas ejecutadas) |
+| **Casos aprobados (`Cumple`)** | `28 / 28` (`39 / 39` subpruebas en `OK`) |
+| **Casos fallidos (`No cumple`)** | `0` |
+| **Casos pendientes** | `0` |
+| **Porcentaje de cumplimiento** | `100 %` |
+| **Tiempo total de ejecución** | `1.232 s` |
+| **Entorno y fecha de ejecución** | `Python 3 (.venv), PyQt6 y SQLite 3 en VS Code (Windows / Linux) — 30/11/2026` |
+
+#### Evidencia de Ejecución en Terminal (`unittest`)
+
+![Ejecución exitosa de las pruebas unitarias con unittest](unittest.png)
+*Figura 1: Evidencia de ejecución en terminal integrada de VS Code mostrando las 39 subpruebas aprobadas (`OK` en `1.232 s`).*
 
 #### Matriz de Cumplimiento vs. Resultado
 
 | ID Caso | Tipo | Req. Asociado | Resultado Esperado | Resultado Obtenido | Cumplimiento | Observaciones |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| **CB-01** | Caja Blanca | `RF-04`, `RNF-03` | Confirma en éxito y revierte en error sin bloquear SQLite | *Pendiente de ejecución* | Pendiente | — |
-| **CB-02** | Caja Blanca | `RF-01`, `RNF-02` | Crea 7 tablas y datos iniciales sin duplicarlos al repetir | *Pendiente de ejecución* | Pendiente | — |
-| **CB-03** | Caja Blanca | `RF-03`, `RNF-07` | Cubre búsqueda vacía, sin etiquetas y recomendaciones sin repetir | *Pendiente de ejecución* | Pendiente | — |
-| **CB-04** | Caja Blanca | `RF-05` | Recalcula disponibles y rechaza total menor a prestados | *Pendiente de ejecución* | Pendiente | — |
-| **CB-05** | Caja Blanca | `RF-05` | Impide borrar libro prestado y borra el libro libre | *Pendiente de ejecución* | Pendiente | — |
-| **CB-06** | Caja Blanca | `RF-06`, `RF-07` | Valida identificación duplicada con y sin exclusión de ID propio | *Pendiente de ejecución* | Pendiente | — |
-| **CB-07** | Caja Blanca | `RF-09`, `RF-11` | Distingue sin castigo, castigo vencido y castigo vigente | *Pendiente de ejecución* | Pendiente | — |
-| **CB-08** | Caja Blanca | `RF-09`, `RNF-03` | Préstamo seguro con reversión ante falta de stock y `+5 h` de tolerancia | *Pendiente de ejecución* | Pendiente | — |
-| **CB-09** | Caja Blanca | `RF-10`, `RF-11`, `RNF-03` | Acota copias al total, cierra préstamo como `FINALIZADO` y guarda castigo | *Pendiente de ejecución* | Pendiente | — |
-| **CB-10** | Caja Blanca | `RF-11` | Calcula días con redondeo hacia arriba, multa de \$20/día y castigo `> 2` días | *Pendiente de ejecución* | Pendiente | — |
-| **CB-11** | Caja Blanca | `RF-12` | Limpia ubicación de libros al borrar estante y borra última separación numérica | *Pendiente de ejecución* | Pendiente | — |
-| **CB-12** | Caja Blanca | `RF-04`, `RNF-01`, `RNF-06` | Normaliza extensión de portada, borra versión previa y maneja mismo archivo | *Pendiente de ejecución* | Pendiente | — |
-| **CB-13** | Caja Blanca | `RF-08` | Controla tope de 3 libros, evita repetidos y actualiza carrito al quitar/vaciar | *Pendiente de ejecución* | Pendiente | — |
-| **CB-14** | Caja Blanca | `RNF-05` | Captura excepción inesperada y genera aviso con detalle del error | *Pendiente de ejecución* | Pendiente | — |
-| **CN-01** | Caja Negra | `RF-01`, `RNF-04` | Permite entrar solo con credenciales válidas | *Pendiente de ejecución* | Pendiente | — |
-| **CN-02** | Caja Negra | `RF-02`, `RNF-07` | Muestra todos los libros del catálogo con sus datos completos | *Pendiente de ejecución* | Pendiente | — |
-| **CN-03** | Caja Negra | `RF-03`, `RNF-07` | Filtra por título, código y `#etiqueta` mostrando sugerencias | *Pendiente de ejecución* | Pendiente | — |
-| **CN-04** | Caja Negra | `RF-04`, `RNF-04` | Registra libros válidos y rechaza código repetido o con símbolos prohibidos | *Pendiente de ejecución* | Pendiente | — |
-| **CN-05** | Caja Negra | `RF-05` | Permite editar respetando copias prestadas y bloquea totales inválidos | *Pendiente de ejecución* | Pendiente | — |
-| **CN-06** | Caja Negra | `RF-05` | Bloquea borrado de libro prestado y elimina libro libre con portada | *Pendiente de ejecución* | Pendiente | — |
-| **CN-07** | Caja Negra | `RF-06`, `RNF-04` | Valida tipo de lector, nombre sin números, teléfono de 10 dígitos y unicidad | *Pendiente de ejecución* | Pendiente | — |
-| **CN-08** | Caja Negra | `RF-07` | Encuentra lectores por nombre/ID/teléfono y guarda sus cambios | *Pendiente de ejecución* | Pendiente | — |
-| **CN-09** | Caja Negra | `RF-08`, `RNF-04` | Respeta límite de 3 libros en carrito, sin duplicados, quitar y vaciar | *Pendiente de ejecución* | Pendiente | — |
-| **CN-10** | Caja Negra | `RF-09` | Presta entre 1 y 30 días y bloquea a lectores castigados | *Pendiente de ejecución* | Pendiente | — |
-| **CN-11** | Caja Negra | `RF-10` | Lista solo lectores con adeudo y cierra folio al completar entregas | *Pendiente de ejecución* | Pendiente | — |
-| **CN-12** | Caja Negra | `RF-11` | Calcula multas (\$0, \$20, \$40, \$60+) y bloquea 7 días al superar 2 días | *Pendiente de ejecución* | Pendiente | — |
-| **CN-13** | Caja Negra | `RF-12` | Crea/borra estantes (`A`–`Z`) y separaciones reubicando libros | *Pendiente de ejecución* | Pendiente | — |
-| **CN-14** | Caja Negra | `RNF-01`, `RNF-02`, `RNF-03`, `RNF-06`, `RNF-07` | Completa ciclo portable en carpeta temporal sin BD previa | *Pendiente de ejecución* | Pendiente | — |
+| **CB-01** | Caja Blanca | `RF-04`, `RNF-03` | Confirma en éxito y revierte en error sin bloquear SQLite | Guardó el registro válido (`commit`), revirtió el bloque completo ante `IntegrityError` y liberó la conexión inmediatamente | Cumple | `test_CB01` en `0.01 s`; sin bloqueos `database is locked`. |
+| **CB-02** | Caja Blanca | `RF-01`, `RNF-02` | Crea 7 tablas y datos iniciales sin duplicarlos al repetir | Se crearon exactamente las 7 tablas, 1 usuario `admin`, 20 ubicaciones y 5 etiquetas tras múltiples llamadas a `conectar()` | Cumple | Comprobada no duplicación de datos semilla. |
+| **CB-03** | Caja Blanca | `RF-03`, `RNF-07` | Cubre búsqueda vacía, sin etiquetas y recomendaciones sin repetir | Retornó `[]` sin coincidencias, solo el libro directo cuando no hay etiquetas y similares exactos sin confundir `#CIENCIA` con `#CIENCIA_FICCION` | Cumple | Coincidencia exacta de etiquetas con `ESCAPE '\'`. |
+| **CB-04** | Caja Blanca | `RF-05` | Recalcula disponibles y rechaza total menor a prestados | Con 2 copias prestadas rechazó `total=1` con `ValueError` y actualizó `total=5` dejando `3` disponibles | Cumple | Conserva íntegro el conteo de préstamos activos. |
+| **CB-05** | Caja Blanca | `RF-05` | Impide borrar libro prestado y borra el libro libre | Retornó `False` mientras existía 1 copia prestada y `True` tras registrar su devolución, eliminando el libro de BD | Cumple | Evita préstamos huérfanos en `Detalle_Prestamos`. |
+| **CB-06** | Caja Blanca | `RF-06`, `RF-07` | Valida identificación duplicada con y sin exclusión de ID propio | Retornó `True` en alta duplicada, `False` al excluir el propio `id_lector` y `True` al comparar contra otro lector | Cumple | Permite editar al lector sin colisionar consigo mismo. |
+| **CB-07** | Caja Blanca | `RF-09`, `RF-11` | Distingue sin castigo, castigo vencido y castigo vigente | Retornó `None` para `NULL` y fechas pasadas, y devolvió la fecha `YYYY-MM-DD` para sanciones que vencen hoy o después | Cumple | Probadas las 3 ramas temporales y lector inexistente. |
+| **CB-08** | Caja Blanca | `RF-09`, `RNF-03` | Préstamo seguro con reversión ante falta de stock y `+5 h` de tolerancia | Ante un segundo libro agotado o lista vacía hizo `rollback` total sin descontar el primero; en préstamo válido fijó `salida + 5d 5h` | Cumple | Atomicidad verificada en `Prestamos` y `Libros`. |
+| **CB-09** | Caja Blanca | `RF-10`, `RF-11`, `RNF-03` | Acota copias al total, cierra préstamo como `FINALIZADO` y guarda castigo | Mantuvo `ACTIVO` tras entrega parcial, cambió a `FINALIZADO` al entregar el último libro, acotó stock al total y fijó bloqueo de 7 días | Cumple | Nunca excede `cantidad_total` ni acorta castigos previos. |
+| **CB-10** | Caja Blanca | `RF-11` | Calcula días con redondeo hacia arriba, multa de \$20/día y castigo `> 2` días | `0 días / $0.00` a tiempo, `1 día / $20.00` con `+10 s`, `2 días / $40.00` sin castigo y `3 días / $60.00` con castigo en `+2d 1s` | Cumple | 7 subcasos límite evaluados en `calcular_retraso_y_multa`. |
+| **CB-11** | Caja Blanca | `RF-12` | Limpia ubicación de libros al borrar estante y borra última separación numérica | En estante con filas `1..10` eliminó la separación `10` (orden numérico) y al borrar el estante dejó los libros con `id_ubicacion = NULL` | Cumple | Evita error de orden alfabético (`'9'` vs `'10'`). |
+| **CB-12** | Caja Blanca | `RF-04`, `RNF-01`, `RNF-06` | Normaliza extensión de portada, borra versión previa y maneja mismo archivo | Convirtió `.JPG` a `.jpg`, reemplazó por `.png` borrando la previa, normalizó `.webp` a `.png` y conservó archivo en `samefile` | Cumple | Compatible con sistemas sensibles a mayúsculas (Linux). |
+| **CB-13** | Caja Blanca | `RF-08` | Controla tope de 3 libros, evita repetidos y actualiza carrito al quitar/vaciar | Aceptó 3 libros distintos, rechazó repetido y 4.º libro, y actualizó lista y texto del botón al quitar y vaciar | Cumple | Probado sobre `ControladorPrincipal` en modo `offscreen`. |
+| **CB-14** | Caja Blanca | `RNF-05` | Captura excepción inesperada y genera aviso con detalle del error | Interceptó `RuntimeError` simulado, formateó la traza completa con `traceback` y desplegó el cuadro crítico | Cumple | Validado mediante `mock` de `QMessageBox`. |
+| **CN-01** | Caja Negra | `RF-01`, `RNF-04` | Permite entrar solo con credenciales válidas y cerrar sesión | Aceptó `admin` / `1234` (con botón e `Enter`), rechazó vacíos/claves erróneas y cerró sesión regresando al Login sin cerrar la app | Cumple | 2 subpruebas (`CN01_a` modelo y `CN01_b` interfaz). |
+| **CN-02** | Caja Negra | `RF-02`, `RNF-07` | Muestra todos los libros en cuadrícula adaptativa sin deformar tarjetas | Listó todos los libros con metadatos completos y ajustó columnas dinámicamente (`760 px` vs `1920 px`) manteniendo tarjetas de `210x398 px` | Cumple | 2 subpruebas (`CN02_a` datos y `CN02_b` adaptabilidad UI). |
+| **CN-03** | Caja Negra | `RF-03`, `RNF-07` | Filtra por título, código y `#etiqueta` mostrando sugerencias | Devolvió coincidencias directas seguidas de similares, `[]` en texto inexistente y consulta fluida (`< 0.05 s`) con 1,000 libros | Cumple | Respuesta inmediata verificada con catálogo de prueba masivo. |
+| **CN-04** | Caja Negra | `RF-04`, `RNF-04` | Registra libros válidos y rechaza código repetido o con símbolos prohibidos | Guardó el libro normalizado en mayúsculas y mostró alertas claras ante código repetido, campos vacíos o símbolos `/ : * " \|` | Cumple | 2 subpruebas (`CN04_a` modelo y `CN04_b` formulario). |
+| **CN-05** | Caja Negra | `RF-05` | Permite editar respetando copias prestadas y bloquea totales inválidos | Con 2 prestados aceptó totales `2` y `4`, rechazó `1` con alerta, mantuvo código bloqueado y limpió etiquetas con botón *Limpiar* | Cumple | 2 subpruebas (`CN05_a` límites y `CN05_b` ventana edición). |
+| **CN-06** | Caja Negra | `RF-05` | Bloquea borrado de libro prestado y elimina libro libre con portada | Impidió borrar el ejemplar prestado conservando su portada; borró el ejemplar libre junto con su archivo `.png` y lo quitó del carrito | Cumple | 2 subpruebas (`CN06_a` modelo y `CN06_b` ficha detalles). |
+| **CN-07** | Caja Negra | `RF-06`, `RNF-04` | Valida tipo de lector, nombre sin números, teléfono de 10 dígitos y unicidad | Registró alumno y público general válidos; rechazó teléfono de 9 dígitos o con letras, nombre con números, alumno sin carrera y duplicados | Cumple | Probados 6 subcasos inválidos + tope `maxLength(10)`. |
+| **CN-08** | Caja Negra | `RF-07` | Encuentra lectores por nombre/ID/teléfono y guarda sus cambios | Localizó al lector por los 3 criterios, validó formato/carrera antes de guardar y persistió los cambios en mayúsculas | Cumple | 2 subpruebas (`CN08_a` búsqueda y `CN08_b` edición UI). |
+| **CN-09** | Caja Negra | `RF-08`, `RNF-04` | Respeta límite de 3 libros en carrito, sin duplicados, quitar y vaciar | Bloqueó abrir carrito vacío, admitió hasta 3 títulos, sincronizó filas ante borrado externo, quitó individualmente y vació el carrito | Cumple | Verificado límite de `SpinBox` (`1` a `30` días). |
+| **CN-10** | Caja Negra | `RF-09` | Presta entre 1 y 30 días y bloquea a lectores castigados | Registró préstamos límite de `1` y `30` días descontando inventario, e impidió el préstamo al lector con bloqueo vigente | Cumple | 2 subpruebas (`CN10_a` plazos y `CN10_b` bloqueo UI). |
+| **CN-11** | Caja Negra | `RF-10` | Lista solo lectores con adeudo y cierra folio al completar entregas | Mostró únicamente al lector deudor, procesó devolución parcial manteniendo 1 pendiente y pasó a `FINALIZADO` al devolver el segundo | Cumple | 2 subpruebas (`CN11_a` modelo y `CN11_b` ventana recibir). |
+| **CN-12** | Caja Negra | `RF-11` | Calcula multas (\$0, \$20, \$40, \$60+) y bloquea 7 días al superar 2 días | Generó montos exactos de `$0.00`, `$20.00`, `$40.00` (sin castigo) y `$60.00` con bloqueo de 7 días para 3 días de atraso en BD y pantalla | Cumple | 2 subpruebas (`CN12_a` persistencia y `CN12_b` resumen UI). |
+| **CN-13** | Caja Negra | `RF-12` | Crea/borra estantes (`A`–`Z`) y separaciones reubicando libros | Creó estantes `A`–`Z` deteniéndose en `Z`, movió libros a otra ubicación o `NULL` al borrar fila y desasignó libros al borrar estante | Cumple | 3 subpruebas (`CN13_a`, `CN13_b` y `CN13_c`). |
+| **CN-14** | Caja Negra | `RNF-01`, `RNF-02`, `RNF-03`, `RNF-06`, `RNF-07` | Completa ciclo portable en carpeta temporal sin BD previa | En un subproceso aislado sin `biblioteca.db` autogeneró la BD, guardó portada relativa y completó libro + lector + préstamo + devolución | Cumple | Confirma portabilidad real 100 % relativa (`~0.1 s`). |
 
 ---
 
@@ -1229,6 +1235,9 @@ Para comprobar que el sistema cumple sus requisitos de forma confiable, las prue
 3. Haga clic en **Ingresar** o presione `Enter`.
 4. Cuando termine su turno, pulse **Cerrar sesión** en la esquina superior derecha del panel principal para cerrar cualquier ventana abierta y regresar de forma segura a la pantalla de acceso.
 
+![Ventana de Acceso al Sistema](login.png)
+*Figura 2: Pantalla de Acceso al Sistema con formulario centrado en tema oscuro.*
+
 ### 7.2 Pantalla Principal y Búsqueda Inteligente
 Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zonas:
 - **Barra superior:** buscador en tiempo real (con botón `✕` para limpiar el filtro), botón **Buscar** y botón **Carrito de préstamos (N)**.
@@ -1236,6 +1245,9 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
   - Primero aparecen las coincidencias directas y después libros similares que comparten etiquetas.
 - **Barra de herramientas:** accesos a *Añadir libro*, *Añadir usuario*, *Editar usuario*, *Recibir libros* y *Gestionar ubicaciones*.
 - **Catálogo en cuadrícula:** tarjetas con portada, título, indicador de copias disponibles (*Disponibles* / *Agotado*), etiquetas y botón **Ver detalles**.
+
+![Pantalla Principal y Catálogo Adaptativo](menu_principal.png)
+*Figura 3: Panel principal maximizado mostrando el catálogo adaptativo con portadas, existencias disponibles y controles de sesión.*
 
 ### 7.3 Gestión de Libros y Portadas
 - **Añadir un libro nuevo:**
@@ -1249,6 +1261,9 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
   2. Desde ahí puede **Cambiar portada**, **Borrar portada**, **Editar datos / Cambiar lugar**, **Añadir a lista de préstamo**, **Prestar a usuario** o **Eliminar libro del sistema**.
   3. *Nota:* Si el libro tiene ejemplares prestados sin devolver, el sistema no permitirá eliminarlo ni bajar la cantidad total por debajo de las copias prestadas.
 
+![Formulario Añadir Nuevo Libro](agregar_libro.png)
+*Figura 4: Ventana de alta de libros con selección de ubicación, carga de portada y administración de etiquetas.*
+
 ### 7.4 Registro y Edición de Lectores
 - **Registrar nuevo lector:**
   1. Haga clic en **Añadir usuario**.
@@ -1261,6 +1276,9 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
   1. Haga clic en **Editar usuario**.
   2. Busque al lector por nombre, identificación o teléfono y selecciónelo en la lista.
   3. Modifique los datos necesarios y pulse **Guardar cambios**.
+
+![Formulario Añadir Nuevo Usuario](agregar_usuario.png)
+*Figura 5: Formulario adaptativo para el registro de estudiantes y público general.*
 
 ### 7.5 Registro de Préstamos (Carrito)
 1. En la ficha de detalles de cada libro, pulse **Añadir a lista de préstamo** (máximo 3 libros) o **Prestar a usuario** para abrir el carrito directamente.
@@ -1282,6 +1300,9 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
    - Multa total a cobrar (si hubo retraso: \$20.00 MXN por día o fracción por cada libro).
    - Aviso de bloqueo por 7 días si algún libro superó los 2 días de retraso.
 
+![Ventana Recibir Libros Prestados](recibir_libros.png)
+*Figura 6: Recepción de devoluciones filtrando lectores con préstamos pendientes y mostrando la fecha límite de entrega.*
+
 ### 7.7 Administración del Mapa de Ubicaciones
 1. Haga clic en **Gestionar ubicaciones**.
 2. Elija un estante en **Estante actual** para ver sus espacios en `Lado 1 (Izquierdo)` y `Lado 2 (Derecho)` (por ejemplo `A1-1`, `A2-1`).
@@ -1290,6 +1311,9 @@ Al entrar se abre la ventana maximizada **BIBLIOTECA ADMINISTRADOR** con tres zo
    - **Borrar última separación:** elimina el nivel más alto; si hay libros asignados ahí, abre una ventana para moverlos a otra ubicación o dejarlos sin lugar asignado.
    - **Crear nuevo estante:** agrega la siguiente letra de estante (`A` hasta `Z`) con su primera separación.
    - **Borrar estante:** pide confirmación indicando cuántos libros se quedarán sin ubicación y elimina el estante completo.
+
+![Ventana Gestionar Mapa de Ubicaciones](gestionar_ubicaciones.png)
+*Figura 7: Mapa visual del Estante A organizado en Lado 1 (Izquierdo) y Lado 2 (Derecho).*
 
 ---
 
@@ -1347,7 +1371,7 @@ Para hacer un respaldo, solo cierre el programa y copie ambos elementos a una me
 | `iniciar.bat` dice que no encontró Python 3.9+ | Python no está instalado, es una versión anterior o no se agregó al `PATH` | Instale Python 3.9+ desde [python.org](https://www.python.org/downloads/) marcando *"Add python.exe to PATH"* y vuelva a abrir `iniciar.bat`. |
 | Error `externally-managed-environment` al instalar en Linux | Falta el paquete para crear entornos virtuales (`python3-venv`) | Instale `python3-venv` (ej. `sudo apt install python3-venv`) o instale `PyQt6` desde el gestor de paquetes de su distribución. |
 | No se escucha sonido al prestar o devolver | Falta `recursos/sonidos/exito.wav` o el equipo está silenciado | Revise el volumen y confirme que exista `exito.wav`. El programa sigue funcionando normal aunque no haya audio. |
-| Un libro no muestra su portada | La imagen no se copió o su nombre no coincide con el código | Revise en `recursos/imagenes/` que el archivo se llame `<CODIGO>.png`, `.jpg` o `.jpeg`, o vuélvalo a cargar desde *ver detalles*. |
+| Un libro no muestra su portada | La imagen no se copió o su nombre no coincide con el código | Revise en `recursos/imagenes/` que el archivo se llame `<CODIGO>.png`, `.jpg` o `.jpeg`, o vuélvalo a cargar desde *Ver detalles*. |
 
 ---
 
@@ -1357,7 +1381,7 @@ Para hacer un respaldo, solo cierre el programa y copie ambos elementos a una me
 
 El **Sistema de Gestión de Biblioteca Universitaria** desarrollado por el **Equipo 4** ofrece una herramienta práctica, sencilla de trasladar y lista para usarse en el trabajo diario de una biblioteca académica. En un solo programa reúne el catálogo visual con portadas, la búsqueda inteligente por etiquetas, el registro de estudiantes y público general, el mapa de estantes, el carrito de préstamos y el cálculo automático de multas y castigos.
 
-Trabajar con una **metodología iterativa e incremental en 3 semanas** y organizar el código con el patrón **MVC** permitió construir el sistema paso a paso, detectar y corregir 14 mejoras y fallos importantes antes de la entrega y desarrollar una suite completa de pruebas unitarias. Con los **28 casos de prueba unitarios implementados en `unittest` (14 de caja blanca y 14 de caja negra)** dentro de la carpeta `tests/` y su matriz de trazabilidad completa, el proyecto cuenta con una base sólida y verificable lista para el registro final de resultados en la matriz de cumplimiento.
+Trabajar con una **metodología iterativa e incremental en 3 semanas** y organizar el código con el patrón **MVC** permitió construir el sistema paso a paso, aplicar 14 mejoras clave de integridad, adaptabilidad y experiencia de usuario, y comprobar su calidad de forma objetiva. Los **28 casos de prueba unitarios en `unittest` (14 de caja blanca y 14 de caja negra, ejecutados a través de 39 subpruebas automatizadas en `1.232 s`)** alcanzaron un **100 % de cumplimiento**, confirmando que el sistema satisface la totalidad de los requisitos funcionales y no funcionales planteados.
 
 ### Trabajo Futuro
 
